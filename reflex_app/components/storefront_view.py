@@ -70,7 +70,7 @@ def _hero() -> rx.Component:
                 box_shadow="0 0 8px rgba(212,175,55,0.6)",
             ),
             rx.text(
-                "Haute Lutherie Catalog · Autumn Salon",
+                "Haute Lutherie Catalog · Autumn Store",
                 font_size="0.7rem",
                 font_weight="700",
                 letter_spacing="0.18em",
@@ -91,7 +91,7 @@ def _hero() -> rx.Component:
         ),
         rx.text(
             "140 curated instruments across seven departments — "
-            "certified stock, PHP pricing, and private salon checkout.",
+            "certified stock, PHP pricing, and private store checkout.",
             color=ON_SURFACE_VARIANT,
             font_size="1.05rem",
             line_height="1.65",
@@ -161,22 +161,20 @@ def _filters() -> rx.Component:
             flex="1",
         ),
         rx.hstack(
-            rx.icon("search", size=18, color=ON_SURFACE),
+            rx.icon("search", size=18, color="#1a1c1e"),
             rx.input(
-                placeholder="Search the salon…",
+                placeholder="Search the store…",
                 value=InventoryState.search_query,
                 on_change=InventoryState.set_search_query,
-                variant="soft",
+                variant="surface",
                 width="14rem",
-                color=ON_SURFACE,
+                class_name="store-search",
                 style={
                     "background": "transparent",
                     "box_shadow": "none",
-                    "color": ON_SURFACE,
-                    "caret_color": ON_SURFACE,
+                    "color": "#1a1c1e",
+                    "caret_color": "#1a1c1e",
                     "--rx-input-height": "2rem",
-                    "& input": {"color": ON_SURFACE},
-                    "&::placeholder": {"color": ON_SURFACE_VARIANT, "opacity": "1"},
                 },
             ),
             spacing="2",
@@ -187,6 +185,7 @@ def _filters() -> rx.Component:
             background=SURFACE_LOWEST,
             border=f"1px solid {OUTLINE_VARIANT}88",
             box_shadow="0 2px 8px rgba(30,32,34,0.02)",
+            class_name="store-search",
             display=["none", "none", "flex"],
         ),
         width="100%",
@@ -474,7 +473,7 @@ def _cart_panel() -> rx.Component:
                 rx.vstack(
                     rx.icon("shopping-bag", size=32, color=OUTLINE_VARIANT),
                     rx.text(
-                        "Your chamber bag is empty. Reserve an instrument from the salon.",
+                        "Your chamber bag is empty. Reserve an instrument from the store.",
                         font_size="0.9rem",
                         color=SECONDARY,
                         text_align="center",
@@ -487,7 +486,7 @@ def _cart_panel() -> rx.Component:
                 rx.vstack(
                     rx.foreach(CartState.cart_lines, _cart_line),
                     rx.hstack(
-                        rx.text("Salon Total", font_weight="600", font_size="1rem"),
+                        rx.text("Store Total", font_weight="600", font_size="1rem"),
                         rx.spacer(),
                         rx.text(
                             CartState.cart_total_label,
@@ -503,7 +502,7 @@ def _cart_panel() -> rx.Component:
                         rx.cond(
                             CartState.checking_out,
                             "Sealing reservation…",
-                            "Complete salon checkout",
+                            "Complete store checkout",
                         ),
                         on_click=CartState.checkout,
                         loading=CartState.checking_out,
@@ -560,7 +559,7 @@ def _guarantee() -> rx.Component:
             ),
             rx.text(
                 "Every instrument ships with stock validation at checkout, "
-                "atelier tags for readiness, and live inventory sync for the salon desk.",
+                "atelier tags for readiness, and live inventory sync for the store desk.",
                 color=ON_SURFACE_VARIANT,
                 max_width="40rem",
                 line_height="1.65",
@@ -596,22 +595,17 @@ def user_storefront_view() -> rx.Component:
                 rx.box(
                     # Mobile search
                     rx.hstack(
-                        rx.icon("search", size=18, color=ON_SURFACE),
+                        rx.icon("search", size=18, color="#1a1c1e"),
                         rx.input(
-                            placeholder="Search the salon…",
+                            placeholder="Search the store…",
                             value=InventoryState.search_query,
                             on_change=InventoryState.set_search_query,
                             width="100%",
-                            variant="soft",
-                            color=ON_SURFACE,
+                            variant="surface",
+                            class_name="store-search",
                             style={
-                                "color": ON_SURFACE,
-                                "caret_color": ON_SURFACE,
-                                "& input": {"color": ON_SURFACE},
-                                "&::placeholder": {
-                                    "color": ON_SURFACE_VARIANT,
-                                    "opacity": "1",
-                                },
+                                "color": "#1a1c1e",
+                                "caret_color": "#1a1c1e",
                             },
                         ),
                         width="100%",
@@ -622,6 +616,7 @@ def user_storefront_view() -> rx.Component:
                         border_radius="999px",
                         background=SURFACE_LOWEST,
                         border=f"1px solid {OUTLINE_VARIANT}88",
+                        class_name="store-search",
                     ),
                     width="100%",
                 ),
@@ -630,7 +625,7 @@ def user_storefront_view() -> rx.Component:
                         rx.cond(
                             InventoryState.loading,
                             rx.center(
-                                rx.text("Opening the salon…", color=SECONDARY),
+                                rx.text("Opening the store…", color=SECONDARY),
                                 padding_y="4rem",
                                 width="100%",
                             ),

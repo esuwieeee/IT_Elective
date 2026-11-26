@@ -1,0 +1,12 @@
+/* Force storefront search text + placeholder to readable black */
+.store-search input,
+.store-search .rt-TextFieldInput {
+  color: #1a1c1e !important;
+  caret-color: #1a1c1e !important;
+}
+
+.store-search input::placeholder,
+.store-search .rt-TextFieldInput::placeholder {
+  color: #1a1c1e !important;
+  opacity: 1 !important;
+}

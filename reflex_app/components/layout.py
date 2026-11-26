@@ -90,7 +90,7 @@ def atelier_header(*, show_cart: bool = False) -> rx.Component:
             rx.spacer(),
             rx.hstack(
                 rx.badge(
-                    rx.cond(AuthState.is_admin, "Atelier Admin", "Salon Guest"),
+                    rx.cond(AuthState.is_admin, "Atelier Admin", "Store Guest"),
                     variant="soft",
                     style={
                         "background": SURFACE_LOW,
@@ -185,7 +185,7 @@ def login_view() -> rx.Component:
                 _brand_mark(),
                 rx.vstack(
                     rx.text(
-                        "Private Salon Access",
+                        "Private Store Access",
                         font_size="0.75rem",
                         font_weight="700",
                         letter_spacing="0.18em",
@@ -301,7 +301,7 @@ def login_view() -> rx.Component:
                     rx.callout(AuthState.error, icon="triangle_alert", color_scheme="red", width="100%", size="1"),
                 ),
                 rx.button(
-                    rx.cond(AuthState.loading, "Opening salon…", "Enter salon"),
+                    rx.cond(AuthState.loading, "Opening store…", "Enter store"),
                     on_click=AuthState.login,
                     loading=AuthState.loading,
                     width="100%",
