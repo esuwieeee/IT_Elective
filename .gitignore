@@ -1,0 +1,12 @@
+__pycache__/
+*.db
+.states
+assets/external/
+*.py[cod]
+.web
+.env
+.venv/
+__pycache__/
+*.egg-info/
+.DS_Store
+reflex.log
