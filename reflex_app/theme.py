@@ -24,6 +24,14 @@ SURFACE_LOWEST = "#ffffff"
 INVERSE_SURFACE = "#2f3133"
 ERROR = "#ba1a1a"
 
+# Admin desk — higher contrast on light surfaces (readable, not washed out)
+ADMIN_INK = "#15181c"
+ADMIN_MUTED = "#3d4450"
+ADMIN_BORDER = "#8b939e"
+ADMIN_PANEL = "#eef1f4"
+ADMIN_ROW = "#ffffff"
+ADMIN_ACCENT = "#5c4a00"
+
 FONT_DISPLAY = '"Playfair Display", Georgia, serif'
 FONT_BODY = '"Manrope", system-ui, sans-serif'
 FONT_RECEIPT = '"IBM Plex Mono", "Courier New", ui-monospace, monospace'

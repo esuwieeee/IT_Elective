@@ -5,7 +5,8 @@ from __future__ import annotations
 import reflex as rx
 
 
-def stock_badge(item: dict) -> rx.Component:
+def stock_badge(item: dict, *, solid: bool = False) -> rx.Component:
+    """Stock status chip. Use solid=True on the Admin desk for stronger contrast."""
     return rx.badge(
         item["tag_label"],
         color_scheme=rx.match(
@@ -15,7 +16,8 @@ def stock_badge(item: dict) -> rx.Component:
             ("normal", "grass"),
             "gray",
         ),
-        variant="soft",
+        variant="solid" if solid else "soft",
+        high_contrast=solid,
         style={
             "text_transform": "uppercase",
             "letter_spacing": "0.06em",

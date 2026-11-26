@@ -125,3 +125,51 @@
     display: none !important;
   }
 }
+
+/* Admin desk — readable ink on light panels */
+.admin-desk {
+  color: #15181c;
+}
+
+.admin-desk .rt-TableRootTable,
+.admin-desk .rt-TableCell,
+.admin-desk .rt-TableColumnHeaderCell {
+  color: #15181c !important;
+}
+
+.admin-desk .rt-TableColumnHeaderCell {
+  font-weight: 700 !important;
+  color: #3d4450 !important;
+  background: #e4e8ed !important;
+}
+
+.admin-desk .rt-TableRootTable {
+  --table-row-background-color: #ffffff;
+}
+
+.admin-desk .rt-TableRow:nth-child(even) .rt-TableCell {
+  background: #f5f7fa;
+}
+
+.admin-desk .rt-TextFieldInput,
+.admin-desk input,
+.admin-desk textarea,
+.admin-desk .rt-SelectTrigger {
+  color: #15181c !important;
+  caret-color: #15181c !important;
+  -webkit-text-fill-color: #15181c !important;
+  background: #ffffff !important;
+  border-color: #8b939e !important;
+}
+
+.admin-desk .rt-TextFieldInput::placeholder,
+.admin-desk input::placeholder,
+.admin-desk textarea::placeholder {
+  color: #5c6570 !important;
+  -webkit-text-fill-color: #5c6570 !important;
+  opacity: 1 !important;
+}
+
+.admin-desk .rt-Badge {
+  font-weight: 700 !important;
+}
