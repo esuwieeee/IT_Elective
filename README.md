@@ -1,21 +1,12 @@
 # Reflex + Supabase (local)
 
-A pure-Python [Reflex](https://reflex.dev) web app with **Admin / User dual login** (cookie session) and an `instruments` list from [Supabase](https://supabase.com).
-
-### Demo logins (no Supabase users required)
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@example.com` | `admin123` |
-| User | `user@example.com` | `user123` |
-
-Pick the matching **Admin** or **User** toggle on `/login`. Session cookies last 7 days. Optional DB users: run [`supabase/app_users.sql`](supabase/app_users.sql).
+A pure-Python [Reflex](https://reflex.dev) web app with **Admin / User dual login** (HMAC-signed cookie session) and an `instruments` list from [Supabase](https://supabase.com).
 
 ## Prerequisites
 
 - Python **3.12+**
 - [uv](https://docs.astral.sh/uv/) (recommended) or pip + venv
-- A free [Supabase](https://supabase.com/dashboard) account
+- A free [Supabase](https://supabase.com/dashboard) account (for live instruments data)
 - Node.js is pulled in automatically by Reflex for the frontend toolchain
 
 ---
@@ -50,23 +41,20 @@ cd <this-repo>
 uv sync
 ```
 
-Or with pip:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e .
-```
-
 ## Step 5 — Configure local environment
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and paste your real URL and key. `.env` is gitignored.
+Edit `.env` and set:
 
-Without credentials the UI still runs using **demo rows** so you can verify Reflex first.
+- Supabase URL/key (optional until you want live instruments)
+- `AUTH_SECRET` — long random string used to sign sessions
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` — Admin account
+- `USER_EMAIL` / `USER_PASSWORD` — User account
+
+`.env` is gitignored. Passwords are never stored in the repo.
 
 ## Step 6 — Run locally
 
@@ -76,49 +64,38 @@ uv run reflex run
 
 - App URL: [http://localhost:3847](http://localhost:3847)
 
-  In `dev` mode Reflex may also open a separate backend port; for a single port use  
-  `uv run reflex run --env prod --backend-port 3847 --frontend-port 3847`.
-
-Open the URL. You should see the three instruments (demo data until `.env` is set, then Supabase). Use **Refresh** to reload.
+Open `/login`, choose **Admin** or **User**, and sign in with the accounts you put in `.env`.
 
 Useful flags:
 
 ```bash
-# more logs while debugging
 uv run reflex run --loglevel debug
-
-# compile-only smoke check (no server)
 uv run reflex compile --dry
 ```
+
+## Auth model
+
+- Dual login: Admin vs User toggle must match the account role.
+- Credentials are read from environment variables only.
+- After login, the browser stores one `auth_session` cookie. The server verifies an HMAC signature and expiry on every protected page — forging `auth_role` in the browser does not work.
+- Sessions last 7 days (or until logout).
 
 ## Project layout
 
 | Path | Role |
 | --- | --- |
-| `reflex_app/reflex_app.py` | UI + State + async Supabase client |
+| `reflex_app/reflex_app.py` | UI pages |
+| `reflex_app/auth.py` | Dual login + signed sessions |
+| `reflex_app/supabase_client.py` | Async Supabase client |
 | `rxconfig.py` | App name and local ports |
-| `supabase/setup.sql` | One-shot schema + seed + RLS |
-| `.env.example` | Credential template |
-
-## How the code talks to Supabase
-
-1. `load_dotenv()` reads `.env`.
-2. `acreate_client(...)` builds one async client (Reflex handlers are async).
-3. `State.load_instruments` runs `on_load` and on **Refresh**:
-   `supabase.table("instruments").select("*").execute()`.
-4. Results land in `State.instruments`; Reflex re-renders the list.
-
-## Next steps (optional)
-
-- Add insert/update/delete UI and matching RLS policies.
-- Wire [Supabase Auth](https://supabase.com/docs/guides/auth) for signed-in users.
-- Deploy with env vars set on the host (never commit `.env`).
+| `supabase/setup.sql` | Instruments schema + seed + RLS |
+| `.env.example` | Env template (no secrets) |
 
 ## Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
-| Amber “Demo data” banner | `.env` missing or placeholders not replaced; restart after editing |
-| Red error / empty list | Re-run `supabase/setup.sql`; check URL/key; ensure Data API exposes `public.instruments` |
-| Port in use | Change `frontend_port` / `backend_port` in `rxconfig.py` |
-| First run is slow | Reflex downloads frontend deps once into `.web/` |
+| “Server auth is not configured” | Set `AUTH_SECRET` in `.env` and restart |
+| “No login accounts configured” | Set Admin/User email and password env vars |
+| Amber “Demo data” on instruments | Supabase URL/key missing; instruments still use sample rows |
+| Port in use | Change ports in `rxconfig.py` or stop the other process |

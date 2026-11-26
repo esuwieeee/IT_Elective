@@ -1,4 +1,4 @@
-"""Dual login (Admin / User) with cookie-backed session state."""
+"""Dual login (Admin / User) with HMAC-signed session cookies."""
 
 from __future__ import annotations
 
@@ -6,49 +6,103 @@ import hashlib
 import hmac
 import os
 import secrets
-from typing import Literal
+import time
+from typing import Any
 
 import reflex as rx
-from postgrest import APIError
+from dotenv import load_dotenv
 
-from reflex_app.supabase_client import credentials_configured, get_supabase
+load_dotenv()
 
-Role = Literal["admin", "user"]
-
-# Local demo accounts — used when Supabase is not configured.
-# Replace with real users in Supabase `app_users` for production.
-_DEMO_USERS: dict[str, dict[str, str]] = {
-    "admin@example.com": {
-        "password": "admin123",
-        "role": "admin",
-        "name": "Demo Admin",
-    },
-    "user@example.com": {
-        "password": "user123",
-        "role": "user",
-        "name": "Demo User",
-    },
-}
+_SESSION_MAX_AGE = 60 * 60 * 24 * 7  # 7 days
 
 
-def _hash_password(password: str) -> str:
-    """Simple SHA-256 hash for demo DB rows (not a substitute for proper auth)."""
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+def _auth_secret() -> bytes:
+    return os.environ.get("AUTH_SECRET", "").strip().encode("utf-8")
 
 
-def _verify_demo(email: str, password: str, role: str) -> dict[str, str] | None:
-    record = _DEMO_USERS.get(email.lower().strip())
-    if not record:
+def _env_accounts() -> list[dict[str, str]]:
+    """Accounts come only from environment variables — never hardcoded."""
+    accounts: list[dict[str, str]] = []
+    pairs = (
+        ("ADMIN_EMAIL", "ADMIN_PASSWORD", "ADMIN_NAME", "admin"),
+        ("USER_EMAIL", "USER_PASSWORD", "USER_NAME", "user"),
+    )
+    for email_key, password_key, name_key, role in pairs:
+        email = os.environ.get(email_key, "").strip().lower()
+        password = os.environ.get(password_key, "")
+        if not email or not password:
+            continue
+        name = os.environ.get(name_key, "").strip() or role.title()
+        accounts.append(
+            {"email": email, "password": password, "role": role, "name": name}
+        )
+    return accounts
+
+
+def _issue_session(email: str, role: str, name: str) -> str:
+    secret = _auth_secret()
+    if not secret:
+        raise RuntimeError("AUTH_SECRET is not configured")
+    exp = int(time.time()) + _SESSION_MAX_AGE
+    nonce = secrets.token_hex(8)
+    # Encode display name without pipe characters
+    safe_name = name.replace("|", " ").strip() or role.title()
+    payload = f"{email}|{role}|{safe_name}|{exp}|{nonce}"
+    sig = hmac.new(secret, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{payload}|{sig}"
+
+
+def _verify_session(token: str) -> dict[str, str] | None:
+    """Validate the signed session cookie. Forged role cookies cannot pass."""
+    secret = _auth_secret()
+    if not token or not secret:
         return None
-    if not hmac.compare_digest(record["password"], password):
+    parts = token.split("|")
+    if len(parts) != 6:
         return None
-    if record["role"] != role:
+    email, role, name, exp_s, nonce, sig = parts
+    payload = f"{email}|{role}|{name}|{exp_s}|{nonce}"
+    expected = hmac.new(secret, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, sig):
         return None
-    return {"email": email.lower().strip(), "role": record["role"], "name": record["name"]}
+    try:
+        exp = int(exp_s)
+    except ValueError:
+        return None
+    if exp < int(time.time()):
+        return None
+    if role not in ("admin", "user"):
+        return None
+    if not email:
+        return None
+    return {"email": email, "role": role, "name": name}
+
+
+def _authenticate(email: str, password: str, role: str) -> dict[str, str] | None:
+    """Match email/password/role against env-configured accounts only."""
+    email_l = email.lower().strip()
+    for account in _env_accounts():
+        if account["email"] != email_l:
+            continue
+        # Hash first so compare_digest always gets equal-length digests
+        left = hashlib.sha256(account["password"].encode("utf-8")).digest()
+        right = hashlib.sha256(password.encode("utf-8")).digest()
+        if not hmac.compare_digest(left, right):
+            return None
+        if account["role"] != role:
+            # Password ok but wrong Admin/User toggle
+            return {"__wrong_role__": account["role"]}
+        return {
+            "email": account["email"],
+            "role": account["role"],
+            "name": account["name"],
+        }
+    return None
 
 
 class AuthState(rx.State):
-    """Login form + cookie session for Admin / User."""
+    """Login form + HMAC-signed cookie session for Admin / User."""
 
     email: str = ""
     password: str = ""
@@ -56,23 +110,42 @@ class AuthState(rx.State):
     error: str = ""
     loading: bool = False
 
-    # Persisted in the browser so refresh keeps the session (server-readable).
-    auth_email: str = rx.Cookie("", name="auth_email", path="/", max_age=60 * 60 * 24 * 7)
-    auth_role: str = rx.Cookie("", name="auth_role", path="/", max_age=60 * 60 * 24 * 7)
-    auth_name: str = rx.Cookie("", name="auth_name", path="/", max_age=60 * 60 * 24 * 7)
-    auth_token: str = rx.Cookie("", name="auth_token", path="/", max_age=60 * 60 * 24 * 7)
+    # Single signed cookie — role/email inside the payload are not trusted alone.
+    auth_session: str = rx.Cookie(
+        "",
+        name="auth_session",
+        path="/",
+        max_age=_SESSION_MAX_AGE,
+    )
 
     @rx.var
     def is_authenticated(self) -> bool:
-        return bool(self.auth_token) and bool(self.auth_role)
+        return bool(_verify_session(self.auth_session))
+
+    @rx.var
+    def auth_role(self) -> str:
+        data = _verify_session(self.auth_session)
+        return data["role"] if data else ""
+
+    @rx.var
+    def auth_name(self) -> str:
+        data = _verify_session(self.auth_session)
+        return data["name"] if data else ""
+
+    @rx.var
+    def auth_email(self) -> str:
+        data = _verify_session(self.auth_session)
+        return data["email"] if data else ""
 
     @rx.var
     def is_admin(self) -> bool:
-        return self.auth_role == "admin"
+        data = _verify_session(self.auth_session)
+        return bool(data and data["role"] == "admin")
 
     @rx.var
     def is_user(self) -> bool:
-        return self.auth_role == "user"
+        data = _verify_session(self.auth_session)
+        return bool(data and data["role"] == "user")
 
     @rx.event
     def set_email(self, value: str):
@@ -95,7 +168,7 @@ class AuthState(rx.State):
         self.error = ""
 
     @rx.event
-    async def login(self):
+    def login(self):
         self.loading = True
         self.error = ""
         email = self.email.strip()
@@ -112,43 +185,43 @@ class AuthState(rx.State):
             self.loading = False
             return
 
-        account: dict[str, str] | None = None
+        if not _auth_secret():
+            self.error = "Server auth is not configured (missing AUTH_SECRET)."
+            self.loading = False
+            return
 
-        if credentials_configured():
-            account = await self._login_supabase(email, password, role)
-            if account is None and self.error:
-                self.loading = False
-                return
-            # Fall back to demo accounts if the table is empty / unreachable
-            # and no explicit DB error was set for wrong credentials.
-            if account is None:
-                account = _verify_demo(email, password, role)
-                if account is None:
-                    self.error = (
-                        self.error
-                        or "Invalid credentials, or role does not match this account."
-                    )
-                    self.loading = False
-                    return
-        else:
-            account = _verify_demo(email, password, role)
-            if account is None:
-                # Wrong role vs wrong password — give a clear dual-login message
-                demo = _DEMO_USERS.get(email.lower())
-                if demo and hmac.compare_digest(demo["password"], password) and demo["role"] != role:
-                    self.error = (
-                        f"This account is a {demo['role'].title()}. "
-                        f"Switch the login type to {demo['role'].title()}."
-                    )
-                else:
-                    self.error = "Invalid email or password."
-                self.loading = False
-                return
+        if not _env_accounts():
+            self.error = (
+                "No login accounts configured. Set ADMIN_EMAIL/ADMIN_PASSWORD "
+                "and USER_EMAIL/USER_PASSWORD in the environment."
+            )
+            self.loading = False
+            return
 
-        self.auth_email = account["email"]
-        self.auth_role = account["role"]
-        self.auth_name = account["name"]
-        self.auth_token = secrets.token_urlsafe(24)
+        account = _authenticate(email, password, role)
+        if account and account.get("__wrong_role__"):
+            real_role = str(account["__wrong_role__"]).title()
+            self.error = (
+                f"This account is a {real_role}. "
+                f"Switch the login type to {real_role}."
+            )
+            self.loading = False
+            return
+
+        if not account:
+            self.error = "Invalid email or password."
+            self.loading = False
+            return
+
+        try:
+            self.auth_session = _issue_session(
+                account["email"], account["role"], account["name"]
+            )
+        except RuntimeError as error:
+            self.error = str(error)
+            self.loading = False
+            return
+
         self.password = ""
         self.loading = False
 
@@ -156,96 +229,55 @@ class AuthState(rx.State):
             return rx.redirect("/admin")
         return rx.redirect("/user")
 
-    async def _login_supabase(
-        self, email: str, password: str, role: str
-    ) -> dict[str, str] | None:
-        """Authenticate against public.app_users when Supabase is configured."""
-        try:
-            supabase = await get_supabase()
-            response = await (
-                supabase.table("app_users")
-                .select("email,role,display_name,password_hash")
-                .eq("email", email.lower())
-                .limit(1)
-                .execute()
-            )
-        except APIError as error:
-            self.error = f"Login failed: {error.message}"
-            return None
-        except Exception as error:  # noqa: BLE001
-            # Table may not exist yet — fall through to demo accounts.
-            if os.environ.get("AUTH_DEBUG"):
-                self.error = f"Supabase auth error: {error}"
-            return None
-
-        rows = response.data or []
-        if not rows:
-            return None
-
-        row = rows[0]
-        expected = row.get("password_hash") or ""
-        if not hmac.compare_digest(expected, _hash_password(password)):
-            self.error = "Invalid email or password."
-            return None
-        if row.get("role") != role:
-            self.error = (
-                f"This account is a {str(row.get('role')).title()}. "
-                f"Switch the login type to {str(row.get('role')).title()}."
-            )
-            return None
-
-        return {
-            "email": row["email"],
-            "role": row["role"],
-            "name": row.get("display_name") or row["email"],
-        }
-
     @rx.event
     def logout(self):
-        self.auth_email = ""
-        self.auth_role = ""
-        self.auth_name = ""
-        self.auth_token = ""
+        self.auth_session = ""
         self.email = ""
         self.password = ""
         self.error = ""
         return rx.redirect("/login")
 
+    def _verified(self) -> dict[str, str] | None:
+        return _verify_session(self.auth_session)
+
     @rx.event
     def require_login(self):
-        if not self.is_authenticated:
+        if not self._verified():
             return rx.redirect("/login")
 
     @rx.event
     def require_admin(self):
-        if not self.is_authenticated:
+        data = self._verified()
+        if not data:
             return rx.redirect("/login")
-        if self.auth_role != "admin":
+        if data["role"] != "admin":
             return rx.redirect("/user")
 
     @rx.event
     def require_user(self):
-        if not self.is_authenticated:
+        data = self._verified()
+        if not data:
             return rx.redirect("/login")
-        if self.auth_role != "user":
+        if data["role"] != "user":
             return rx.redirect("/admin")
 
-    def _home_for_role(self):
-        if self.auth_role == "admin":
+    def _home_for_role(self) -> Any:
+        data = self._verified()
+        if not data:
+            return rx.redirect("/login")
+        if data["role"] == "admin":
             return rx.redirect("/admin")
-        if self.auth_role == "user":
+        if data["role"] == "user":
             return rx.redirect("/user")
         return rx.redirect("/login")
 
     @rx.event
     def redirect_if_logged_in(self):
-        """On /login: skip the form when a session cookie already exists."""
-        if self.is_authenticated:
+        if self._verified():
             return self._home_for_role()
 
     @rx.event
     def redirect_from_index(self):
-        """On /: send visitors to role home or the login page."""
-        if self.is_authenticated:
+        if self._verified():
             return self._home_for_role()
         return rx.redirect("/login")
