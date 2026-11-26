@@ -39,6 +39,11 @@ class CartState(rx.State):
 
     @rx.var
     def has_receipt(self) -> bool:
+        """True when a checkout receipt exists (even if the slip is closed)."""
+        return bool(self.receipt_text)
+
+    @rx.var
+    def receipt_open(self) -> bool:
         return self.receipt_visible and bool(self.receipt_text)
 
     @rx.var
@@ -314,4 +319,9 @@ class CartState(rx.State):
     @rx.event
     def dismiss_receipt(self):
         self.receipt_visible = False
-        self.checkout_message = ""
+
+    @rx.event
+    def show_receipt(self):
+        if not self.receipt_text:
+            return rx.toast.warning("No receipt available yet.")
+        self.receipt_visible = True

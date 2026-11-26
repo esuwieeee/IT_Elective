@@ -26,6 +26,7 @@ ERROR = "#ba1a1a"
 
 FONT_DISPLAY = '"Playfair Display", Georgia, serif'
 FONT_BODY = '"Manrope", system-ui, sans-serif'
+FONT_RECEIPT = '"IBM Plex Mono", "Courier New", ui-monospace, monospace'
 
 SHADOW_SOFT = "0 8px 32px rgba(212,175,55,0.05), 0 2px 8px rgba(30,32,34,0.02)"
 SHADOW_HOVER = "0 24px 54px rgba(212,175,55,0.12), 0 8px 20px rgba(30,32,34,0.04)"
@@ -42,6 +43,6 @@ GLOBAL_STYLE = {
 }
 
 STYLESHEETS = [
-    "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap",
     "/atelier.css",
 ]

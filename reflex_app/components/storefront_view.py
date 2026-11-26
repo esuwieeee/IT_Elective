@@ -10,6 +10,7 @@ from reflex_app.components.layout import app_shell
 from reflex_app.inventory_state import InventoryState
 from reflex_app.theme import (
     FONT_DISPLAY,
+    FONT_RECEIPT,
     INVERSE_SURFACE,
     ON_SURFACE,
     ON_SURFACE_VARIANT,
@@ -472,118 +473,349 @@ def _cart_line(line: dict) -> rx.Component:
     )
 
 
-def _receipt_line(line: dict) -> rx.Component:
-    return rx.hstack(
-        rx.vstack(
-            rx.text(
-                line["name"],
-                font_size="0.85rem",
-                font_weight="500",
-                color=ON_SURFACE,
-            ),
-            rx.text(
-                "Qty ",
-                line["quantity"],
-                " · ",
-                line["price_label"],
-                " each",
-                font_size="0.7rem",
-                color=SECONDARY,
-            ),
-            align="start",
-            spacing="0",
-            flex="1",
-        ),
-        rx.text(
-            line["line_total_label"],
-            font_weight="700",
-            font_size="0.9rem",
-        ),
+def _receipt_dash() -> rx.Component:
+    return rx.text(
+        "- - - - - - - - - - - - - - - - - - - -",
+        font_family=FONT_RECEIPT,
+        font_size="0.7rem",
+        letter_spacing="0.04em",
+        color="#1a1c1e",
+        text_align="center",
         width="100%",
-        align="center",
-        spacing="2",
-        padding_y="0.4rem",
-        border_bottom=f"1px dashed {OUTLINE_VARIANT}66",
+        white_space="nowrap",
+        overflow="hidden",
     )
 
 
-def _receipt_panel() -> rx.Component:
+def _receipt_line(line: dict) -> rx.Component:
+    return rx.vstack(
+        rx.text(
+            line["name"],
+            font_family=FONT_RECEIPT,
+            font_size="0.72rem",
+            font_weight="500",
+            color="#1a1c1e",
+            width="100%",
+            line_height="1.35",
+        ),
+        rx.hstack(
+            rx.text(
+                line["quantity"],
+                " x ",
+                line["price_label"],
+                font_family=FONT_RECEIPT,
+                font_size="0.72rem",
+                color="#3a3c3e",
+            ),
+            rx.spacer(),
+            rx.text(
+                line["line_total_label"],
+                font_family=FONT_RECEIPT,
+                font_size="0.72rem",
+                font_weight="600",
+                color="#1a1c1e",
+            ),
+            width="100%",
+            align="center",
+        ),
+        spacing="0",
+        width="100%",
+        align="start",
+        padding_y="0.28rem",
+    )
+
+
+def _receipt_barcode() -> rx.Component:
+    bars = []
+    # Decorative barcode strips — visual only, keyed for Reflex.
+    pattern = (2, 1, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 2, 3, 1, 2, 1, 4, 1, 2, 3, 1, 2)
+    for index, width in enumerate(pattern):
+        bars.append(
+            rx.box(
+                width=f"{width}px",
+                height="100%" if index % 5 else "85%",
+                background="#1a1c1e",
+                align_self="flex-end" if index % 5 else "stretch",
+            )
+        )
+    return rx.hstack(
+        *bars,
+        class_name="store-receipt-barcode",
+        width="100%",
+        justify="center",
+        align="end",
+        spacing="1",
+    )
+
+
+def _store_receipt_slip() -> rx.Component:
+    """Paper thermal-style receipt body shown on screen after checkout."""
     return rx.box(
         rx.vstack(
-            rx.hstack(
-                rx.vstack(
-                    rx.text(
-                        "Store Receipt",
-                        font_size="0.65rem",
-                        font_weight="700",
-                        letter_spacing="0.16em",
-                        text_transform="uppercase",
-                        color=PRIMARY,
-                    ),
-                    rx.heading(
-                        "Opus & Pearl",
-                        font_family=FONT_DISPLAY,
-                        font_size="1.25rem",
-                        font_weight="500",
-                    ),
-                    spacing="1",
-                    align="start",
-                ),
-                rx.spacer(),
-                rx.badge(
-                    "#",
-                    CartState.receipt_short_id,
-                    variant="soft",
-                    style={"background": SURFACE_HIGH, "color": ON_SURFACE},
-                ),
+            rx.text(
+                "*** OPUS & PEARL ***",
+                font_family=FONT_RECEIPT,
+                font_size="0.95rem",
+                font_weight="700",
+                letter_spacing="0.04em",
+                text_align="center",
                 width="100%",
-                align="start",
+                color="#1a1c1e",
             ),
+            rx.text(
+                "MUSICAL INSTRUMENT STORE",
+                font_family=FONT_RECEIPT,
+                font_size="0.62rem",
+                letter_spacing="0.12em",
+                text_align="center",
+                width="100%",
+                color="#3a3c3e",
+            ),
+            rx.text(
+                "Manila · PHP",
+                font_family=FONT_RECEIPT,
+                font_size="0.65rem",
+                text_align="center",
+                width="100%",
+                color="#3a3c3e",
+            ),
+            _receipt_dash(),
+            rx.text(
+                "SALES RECEIPT",
+                font_family=FONT_RECEIPT,
+                font_size="0.78rem",
+                font_weight="700",
+                letter_spacing="0.14em",
+                text_align="center",
+                width="100%",
+                color="#1a1c1e",
+            ),
+            _receipt_dash(),
             rx.vstack(
-                rx.text(
-                    "Date · ",
-                    CartState.receipt_when,
-                    font_size="0.75rem",
-                    color=SECONDARY,
+                rx.hstack(
+                    rx.text("DATE", font_family=FONT_RECEIPT, font_size="0.65rem"),
+                    rx.spacer(),
+                    rx.text(
+                        CartState.receipt_when,
+                        font_family=FONT_RECEIPT,
+                        font_size="0.65rem",
+                        text_align="right",
+                    ),
+                    width="100%",
                 ),
-                rx.text(
-                    "Customer · ",
-                    CartState.receipt_email,
-                    font_size="0.75rem",
-                    color=SECONDARY,
+                rx.hstack(
+                    rx.text("ORDER", font_family=FONT_RECEIPT, font_size="0.65rem"),
+                    rx.spacer(),
+                    rx.text(
+                        CartState.receipt_short_id,
+                        font_family=FONT_RECEIPT,
+                        font_size="0.65rem",
+                        font_weight="600",
+                    ),
+                    width="100%",
+                ),
+                rx.hstack(
+                    rx.text("CASHIER", font_family=FONT_RECEIPT, font_size="0.65rem"),
+                    rx.spacer(),
+                    rx.text(
+                        "STORE DESK",
+                        font_family=FONT_RECEIPT,
+                        font_size="0.65rem",
+                    ),
+                    width="100%",
+                ),
+                rx.hstack(
+                    rx.text("CUSTOMER", font_family=FONT_RECEIPT, font_size="0.65rem"),
+                    rx.spacer(),
+                    rx.text(
+                        CartState.receipt_email,
+                        font_family=FONT_RECEIPT,
+                        font_size="0.58rem",
+                        text_align="right",
+                        max_width="12rem",
+                        overflow="hidden",
+                        text_overflow="ellipsis",
+                        white_space="nowrap",
+                    ),
+                    width="100%",
                 ),
                 spacing="1",
-                align="start",
                 width="100%",
+                align="start",
             ),
+            _receipt_dash(),
             rx.foreach(CartState.receipt_lines, _receipt_line),
+            _receipt_dash(),
             rx.hstack(
                 rx.text(
-                    "Total · ",
-                    CartState.receipt_item_count,
-                    " qty",
+                    "QTY",
+                    font_family=FONT_RECEIPT,
+                    font_size="0.7rem",
                     font_weight="600",
+                ),
+                rx.spacer(),
+                rx.text(
+                    CartState.receipt_item_count,
+                    font_family=FONT_RECEIPT,
+                    font_size="0.7rem",
+                    font_weight="600",
+                ),
+                width="100%",
+            ),
+            rx.hstack(
+                rx.text(
+                    "TOTAL",
+                    font_family=FONT_RECEIPT,
+                    font_size="0.95rem",
+                    font_weight="700",
                 ),
                 rx.spacer(),
                 rx.text(
                     CartState.receipt_total_label,
-                    font_family=FONT_DISPLAY,
-                    font_size="1.25rem",
-                    font_weight="600",
+                    font_family=FONT_RECEIPT,
+                    font_size="0.95rem",
+                    font_weight="700",
                 ),
                 width="100%",
+                padding_y="0.2rem",
+            ),
+            _receipt_dash(),
+            rx.text(
+                "PAID — THANK YOU",
+                font_family=FONT_RECEIPT,
+                font_size="0.72rem",
+                font_weight="700",
+                letter_spacing="0.08em",
+                text_align="center",
+                width="100%",
+            ),
+            rx.text(
+                "Please keep this receipt",
+                font_family=FONT_RECEIPT,
+                font_size="0.62rem",
+                text_align="center",
+                width="100%",
+                color="#3a3c3e",
+            ),
+            rx.text(
+                "for your records.",
+                font_family=FONT_RECEIPT,
+                font_size="0.62rem",
+                text_align="center",
+                width="100%",
+                color="#3a3c3e",
+            ),
+            _receipt_barcode(),
+            rx.text(
+                "*",
+                CartState.receipt_id,
+                "*",
+                font_family=FONT_RECEIPT,
+                font_size="0.55rem",
+                text_align="center",
+                width="100%",
+                color="#3a3c3e",
+                word_break="break-all",
+            ),
+            spacing="2",
+            width="100%",
+            align="center",
+        ),
+        class_name="store-receipt-paper",
+    )
+
+
+def _receipt_overlay() -> rx.Component:
+    """Full-screen store receipt after checkout — designed like a paper slip."""
+    return rx.cond(
+        CartState.receipt_open,
+        rx.center(
+            rx.vstack(
+                _store_receipt_slip(),
+                rx.hstack(
+                    rx.button(
+                        rx.hstack(
+                            rx.icon("download", size=16),
+                            rx.text("Save receipt"),
+                            spacing="2",
+                            align="center",
+                        ),
+                        on_click=CartState.download_receipt,
+                        style={
+                            "background": INVERSE_SURFACE,
+                            "color": PRIMARY_FIXED,
+                            "text_transform": "uppercase",
+                            "letter_spacing": "0.08em",
+                            "font_size": "0.65rem",
+                            "font_weight": "700",
+                            "border_radius": "0.25rem",
+                            "height": "2.75rem",
+                            "padding_x": "1.1rem",
+                        },
+                    ),
+                    rx.button(
+                        "Close",
+                        on_click=CartState.dismiss_receipt,
+                        variant="soft",
+                        style={
+                            "background": "rgba(255,255,255,0.92)",
+                            "color": ON_SURFACE,
+                            "border_radius": "0.25rem",
+                            "height": "2.75rem",
+                        },
+                    ),
+                    spacing="3",
+                    class_name="store-receipt-actions",
+                    justify="center",
+                    width="100%",
+                ),
+                rx.text(
+                    CartState.receipt_filename,
+                    font_size="0.7rem",
+                    color="rgba(255,255,255,0.72)",
+                    text_align="center",
+                ),
+                spacing="4",
                 align="center",
-                padding_top="0.5rem",
+                max_height="92vh",
+                overflow_y="auto",
+                padding="1rem",
+            ),
+            position="fixed",
+            inset="0",
+            z_index="80",
+            background="rgba(26, 28, 30, 0.62)",
+            backdrop_filter="blur(6px)",
+            class_name="store-receipt-backdrop",
+        ),
+    )
+
+
+def _receipt_cart_note() -> rx.Component:
+    """Chamber Bag shortcut to reopen or save the last store receipt."""
+    return rx.box(
+        rx.vstack(
+            rx.text(
+                "Last store receipt",
+                font_size="0.65rem",
+                font_weight="700",
+                letter_spacing="0.14em",
+                text_transform="uppercase",
+                color=PRIMARY,
+            ),
+            rx.text(
+                "#",
+                CartState.receipt_short_id,
+                " · ",
+                CartState.receipt_total_label,
+                font_size="0.85rem",
+                font_weight="600",
+                color=ON_SURFACE,
             ),
             rx.hstack(
                 rx.button(
-                    rx.hstack(
-                        rx.icon("download", size=16),
-                        rx.text("Save receipt"),
-                        spacing="2",
-                        align="center",
-                    ),
-                    on_click=CartState.download_receipt,
+                    "View receipt",
+                    on_click=CartState.show_receipt,
                     flex="1",
                     style={
                         "background": INVERSE_SURFACE,
@@ -593,38 +825,35 @@ def _receipt_panel() -> rx.Component:
                         "font_size": "0.65rem",
                         "font_weight": "700",
                         "border_radius": "0.25rem",
-                        "height": "2.75rem",
+                        "height": "2.5rem",
                     },
                 ),
                 rx.button(
-                    "Dismiss",
-                    on_click=CartState.dismiss_receipt,
-                    variant="soft",
+                    "Save",
+                    on_click=CartState.download_receipt,
                     style={
                         "background": SURFACE_HIGH,
                         "color": ON_SURFACE,
+                        "text_transform": "uppercase",
+                        "letter_spacing": "0.08em",
+                        "font_size": "0.65rem",
+                        "font_weight": "700",
                         "border_radius": "0.25rem",
-                        "height": "2.75rem",
+                        "height": "2.5rem",
                     },
                 ),
                 spacing="2",
                 width="100%",
             ),
-            rx.text(
-                "Downloads as ",
-                CartState.receipt_filename,
-                font_size="0.7rem",
-                color=SECONDARY,
-            ),
-            spacing="3",
+            spacing="2",
             width="100%",
             align="start",
         ),
         width="100%",
-        padding="1rem",
+        padding="0.9rem",
         border_radius="0.5rem",
         background=SURFACE_LOW,
-        border=f"1px solid {OUTLINE_VARIANT}66",
+        border=f"1px dashed {OUTLINE_VARIANT}",
     )
 
 
@@ -687,7 +916,7 @@ def _cart_panel() -> rx.Component:
             ),
             rx.cond(
                 CartState.has_receipt,
-                _receipt_panel(),
+                _receipt_cart_note(),
             ),
             rx.cond(
                 CartState.cart_is_empty,
@@ -823,6 +1052,7 @@ def _guarantee() -> rx.Component:
 def user_storefront_view() -> rx.Component:
     return app_shell(
         rx.box(
+            _receipt_overlay(),
             _ambient_auras(),
             rx.vstack(
                 _hero(),

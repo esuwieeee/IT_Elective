@@ -10,3 +10,103 @@
   color: #1a1c1e !important;
   opacity: 1 !important;
 }
+
+/* Thermal / paper store receipt */
+.store-receipt-backdrop {
+  animation: receipt-fade-in 0.28s ease-out;
+}
+
+.store-receipt-paper {
+  position: relative;
+  width: min(22rem, calc(100vw - 2rem));
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(26, 28, 30, 0.015) 0px,
+      rgba(26, 28, 30, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(180deg, #fffef9 0%, #f6f1e4 100%);
+  color: #1a1c1e;
+  font-family: "IBM Plex Mono", "Courier New", ui-monospace, monospace;
+  padding: 1.75rem 1.25rem 1.5rem;
+  filter: drop-shadow(0 22px 48px rgba(26, 28, 30, 0.35));
+  animation: receipt-slide-in 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.store-receipt-paper::before,
+.store-receipt-paper::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  pointer-events: none;
+}
+
+/* Serrated tear edges */
+.store-receipt-paper::before {
+  top: -10px;
+  background:
+    linear-gradient(135deg, transparent 33.33%, #fffef9 33.33%, #fffef9 66.66%, transparent 66.66%),
+    linear-gradient(45deg, transparent 33.33%, #fffef9 33.33%, #fffef9 66.66%, transparent 66.66%);
+  background-size: 12px 20px;
+  background-repeat: repeat-x;
+  background-position: 0 0, 6px 0;
+}
+
+.store-receipt-paper::after {
+  bottom: -10px;
+  background:
+    linear-gradient(-135deg, transparent 33.33%, #f6f1e4 33.33%, #f6f1e4 66.66%, transparent 66.66%),
+    linear-gradient(-45deg, transparent 33.33%, #f6f1e4 33.33%, #f6f1e4 66.66%, transparent 66.66%);
+  background-size: 12px 20px;
+  background-repeat: repeat-x;
+  background-position: 0 0, 6px 0;
+}
+
+.store-receipt-barcode {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  height: 2.4rem;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.store-receipt-barcode span {
+  display: block;
+  width: 2px;
+  background: #1a1c1e;
+}
+
+.store-receipt-barcode span:nth-child(3n) { width: 1px; }
+.store-receipt-barcode span:nth-child(4n) { width: 3px; }
+.store-receipt-barcode span:nth-child(5n) { width: 2px; height: 85%; align-self: flex-end; }
+.store-receipt-barcode span:nth-child(7n) { width: 4px; }
+
+@keyframes receipt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes receipt-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media print {
+  .store-receipt-backdrop {
+    background: white !important;
+  }
+  .store-receipt-actions {
+    display: none !important;
+  }
+}
