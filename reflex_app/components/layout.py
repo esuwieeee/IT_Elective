@@ -19,7 +19,6 @@ from reflex_app.theme import (
     SECONDARY,
     SHADOW_HEADER,
     SURFACE,
-    SURFACE_HIGH,
     SURFACE_LOW,
     SURFACE_LOWEST,
 )
