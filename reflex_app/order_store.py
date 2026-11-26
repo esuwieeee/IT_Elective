@@ -156,7 +156,7 @@ def build_receipt(order: dict[str, Any]) -> dict[str, Any]:
         ]
     )
     text = "\n".join(lines_out)
-    filename = f"opus-pearl-receipt-{formatted['short_id'] or 'order'}.txt"
+    filename = f"opus-pearl-receipt-{formatted['short_id'] or 'order'}.jpg"
     return {
         **formatted,
         "receipt_text": text,

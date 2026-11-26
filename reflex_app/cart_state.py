@@ -308,12 +308,29 @@ class CartState(rx.State):
 
     @rx.event
     def download_receipt(self):
-        if not self.receipt_text:
+        if not self.receipt_text and not self.receipt_lines:
             return rx.toast.warning("No receipt available to save yet.")
+        from reflex_app.receipt_image import render_receipt_jpg
+
+        try:
+            jpg_bytes = render_receipt_jpg(
+                {
+                    "id": self.receipt_id,
+                    "short_id": self.receipt_short_id,
+                    "created_label": self.receipt_when,
+                    "user_email": self.receipt_email,
+                    "total_label": self.receipt_total_label,
+                    "item_count": self.receipt_item_count,
+                    "receipt_lines": self.receipt_lines,
+                }
+            )
+        except Exception as error:  # noqa: BLE001
+            return rx.toast.error(f"Could not build receipt image: {error}")
+
         return rx.download(
-            data=self.receipt_text,
-            filename=self.receipt_filename or "opus-pearl-receipt.txt",
-            mime_type="text/plain;charset=utf-8",
+            data=jpg_bytes,
+            filename=self.receipt_filename or "opus-pearl-receipt.jpg",
+            mime_type="image/jpeg",
         )
 
     @rx.event
