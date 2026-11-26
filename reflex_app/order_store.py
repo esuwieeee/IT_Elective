@@ -60,17 +60,21 @@ def _order_when_label(created: int) -> str:
     if not created:
         return "—"
     # Storefront is PH-peso priced; stamp receipts in Asia/Manila (UTC+8).
+    # Use an explicit PHT label — ZoneInfo's %Z for Asia/Manila is often "PST".
     try:
         from zoneinfo import ZoneInfo
 
-        tz = ZoneInfo("Asia/Manila")
+        local = datetime.fromtimestamp(created, tz=timezone.utc).astimezone(
+            ZoneInfo("Asia/Manila")
+        )
+        return local.strftime("%Y-%m-%d %H:%M:%S") + " PHT"
     except Exception:  # noqa: BLE001
-        tz = timezone.utc
-    return (
-        datetime.fromtimestamp(created, tz=timezone.utc)
-        .astimezone(tz)
-        .strftime("%Y-%m-%d %H:%M:%S %Z")
-    )
+        return (
+            datetime.fromtimestamp(created, tz=timezone.utc).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            )
+            + " UTC"
+        )
 
 
 def _format_order(order: dict[str, Any]) -> dict[str, Any]:

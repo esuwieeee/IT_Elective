@@ -299,7 +299,6 @@ class CartState(rx.State):
                 f"Checkout complete — {format_php(total)}. Receipt ready to save."
             ),
             InventoryState.load_storefront,
-            CartState.download_receipt,
         ]
 
     @rx.event
