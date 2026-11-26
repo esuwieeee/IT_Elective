@@ -148,7 +148,9 @@ class CartState(rx.State):
                     qty = 1
                 break
         result = await self.add_to_cart(item_id, qty)
-        await inv.reset_order_qty(item_id)
+        # reset_order_qty is a sync event helper on InventoryState — do not await.
+        if not self.cart_error:
+            inv.reset_order_qty(item_id)
         return result
 
     @rx.event

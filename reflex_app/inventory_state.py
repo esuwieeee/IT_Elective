@@ -145,8 +145,8 @@ class InventoryState(rx.State):
             updated.append({**item, "order_qty": new_qty})
         self.items = updated
 
-    @rx.event
-    def reset_order_qty(self, item_id: str):
+    def reset_order_qty(self, item_id: str) -> None:
+        """Reset a product card qty picker after a successful add-to-cart."""
         updated: list[dict] = []
         for item in self.items:
             if item.get("id") == item_id:
