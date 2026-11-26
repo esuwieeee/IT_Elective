@@ -1,62 +1,15 @@
-"""Reflex app: dual login (Admin / User) + instruments demo."""
+"""Reflex app: dual login + Admin inventory CRUD + User storefront."""
 
 from __future__ import annotations
 
 import reflex as rx
-from postgrest import APIError
 
 from reflex_app.auth import AuthState
-from reflex_app.supabase_client import credentials_configured, get_supabase
-
-_DEMO_INSTRUMENTS = [
-    {"id": 1, "name": "violin"},
-    {"id": 2, "name": "viola"},
-    {"id": 3, "name": "cello"},
-]
+from reflex_app.inventory_state import InventoryState
+from reflex_app.inventory_store import LOW_STOCK_THRESHOLD, OVERSTOCK_THRESHOLD
 
 
-class InstrumentsState(rx.State):
-    """Loads instruments from Supabase (or demo data when env is unset)."""
-
-    instruments: list[dict] = []
-    error: str = ""
-    status: str = "Loading…"
-    using_demo_data: bool = False
-
-    @rx.event
-    async def load_instruments(self):
-        self.error = ""
-        self.using_demo_data = False
-
-        if not credentials_configured():
-            self.instruments = list(_DEMO_INSTRUMENTS)
-            self.using_demo_data = True
-            self.status = (
-                "Demo data — add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY "
-                "to .env, then restart."
-            )
-            return
-
-        try:
-            supabase = await get_supabase()
-            response = await supabase.table("instruments").select("*").execute()
-        except APIError as error:
-            self.error = f"Error loading instruments: {error.message}"
-            self.status = "Failed to load from Supabase"
-            self.instruments = []
-            return
-        except Exception as error:  # noqa: BLE001
-            self.error = f"Could not reach Supabase: {error}"
-            self.status = "Failed to load from Supabase"
-            self.instruments = []
-            return
-
-        self.instruments = response.data or []
-        count = len(self.instruments)
-        self.status = f"Loaded {count} instrument{'s' if count != 1 else ''} from Supabase"
-
-
-def _shell(*children, title: str) -> rx.Component:
+def _shell(*children, title: str, wide: bool = False) -> rx.Component:
     return rx.box(
         rx.color_mode.button(position="top-right"),
         rx.container(
@@ -82,11 +35,14 @@ def _shell(*children, title: str) -> rx.Component:
                 margin_bottom="6",
             ),
             *children,
-            max_width="48rem",
+            max_width="72rem" if wide else "48rem",
             padding_bottom="4rem",
         ),
         min_height="100vh",
-        background=f"linear-gradient(165deg, {rx.color('gray', 2)} 0%, {rx.color('accent', 2)} 100%)",
+        background=(
+            f"linear-gradient(165deg, {rx.color('gray', 2)} 0%, "
+            f"{rx.color('accent', 2)} 100%)"
+        ),
     )
 
 
@@ -108,6 +64,20 @@ def _role_toggle() -> rx.Component:
         ),
         width="100%",
         spacing="2",
+    )
+
+
+def _stock_badge(item: dict) -> rx.Component:
+    return rx.badge(
+        item["tag_label"],
+        color_scheme=rx.match(
+            item["effective_tag"],
+            ("low_stock", "amber"),
+            ("overstock", "purple"),
+            ("normal", "green"),
+            "gray",
+        ),
+        variant="soft",
     )
 
 
@@ -185,144 +155,390 @@ def login_page() -> rx.Component:
             min_height="100vh",
             padding="1.5rem",
         ),
-        background=f"radial-gradient(ellipse at top, {rx.color('accent', 3)}, {rx.color('gray', 2)} 55%)",
+        background=(
+            f"radial-gradient(ellipse at top, {rx.color('accent', 3)}, "
+            f"{rx.color('gray', 2)} 55%)"
+        ),
         min_height="100vh",
     )
 
 
-def admin_page() -> rx.Component:
-    return _shell(
-        rx.vstack(
-            rx.heading("Admin dashboard", size="7"),
-            rx.text(
-                "You are signed in as an Admin. Manage inventory and review user activity from here.",
-                color=rx.color("gray", 11),
+def _inventory_form_dialog() -> rx.Component:
+    return rx.dialog.root(
+        rx.dialog.content(
+            rx.dialog.title(
+                rx.cond(InventoryState.form_mode == "create", "Add product", "Edit product")
+            ),
+            rx.dialog.description(
+                "Name, category/description, price, stock, and stock tag.",
+                size="2",
+                margin_bottom="3",
+            ),
+            rx.vstack(
+                rx.text("Item name", size="2", weight="medium"),
+                rx.input(
+                    value=InventoryState.form_name,
+                    on_change=InventoryState.set_form_name,
+                    placeholder="e.g. Acoustic Guitar",
+                    width="100%",
+                ),
+                rx.text("Category / description", size="2", weight="medium"),
+                rx.input(
+                    value=InventoryState.form_category,
+                    on_change=InventoryState.set_form_category,
+                    placeholder="e.g. Strings — beginner acoustic",
+                    width="100%",
+                ),
+                rx.hstack(
+                    rx.vstack(
+                        rx.text("Price", size="2", weight="medium"),
+                        rx.input(
+                            value=InventoryState.form_price,
+                            on_change=InventoryState.set_form_price,
+                            placeholder="0.00",
+                            width="100%",
+                        ),
+                        width="50%",
+                        spacing="1",
+                    ),
+                    rx.vstack(
+                        rx.text("Stock quantity", size="2", weight="medium"),
+                        rx.input(
+                            value=InventoryState.form_stock,
+                            on_change=InventoryState.set_form_stock,
+                            placeholder="0",
+                            width="100%",
+                        ),
+                        width="50%",
+                        spacing="1",
+                    ),
+                    width="100%",
+                    spacing="3",
+                ),
+                rx.text("Stock status tag", size="2", weight="medium"),
+                rx.select.root(
+                    rx.select.trigger(placeholder="Stock tag", width="100%"),
+                    rx.select.content(
+                        rx.select.item("Auto (from thresholds)", value="auto"),
+                        rx.select.item("Low Stock", value="low_stock"),
+                        rx.select.item("Overstock", value="overstock"),
+                        rx.select.item("In Stock (normal)", value="normal"),
+                    ),
+                    value=InventoryState.form_stock_tag,
+                    on_change=InventoryState.set_form_stock_tag,
+                    width="100%",
+                ),
+                rx.text(
+                    f"Auto uses Low ≤ {LOW_STOCK_THRESHOLD}, "
+                    f"Overstock ≥ {OVERSTOCK_THRESHOLD}.",
+                    size="1",
+                    color=rx.color("gray", 10),
+                ),
+                rx.cond(
+                    InventoryState.form_error,
+                    rx.callout(
+                        InventoryState.form_error,
+                        icon="triangle_alert",
+                        color_scheme="red",
+                        size="1",
+                        width="100%",
+                    ),
+                ),
+                spacing="2",
+                width="100%",
+                padding_y="2",
             ),
             rx.hstack(
-                rx.link(
-                    rx.button("View instruments", size="3"),
-                    href="/instruments",
+                rx.dialog.close(
+                    rx.button("Cancel", variant="soft", color_scheme="gray"),
                 ),
+                rx.button("Save", on_click=InventoryState.save_form),
                 spacing="3",
-            ),
-            rx.box(
-                rx.vstack(
-                    rx.text("Admin capabilities", weight="bold"),
-                    rx.text("• Full access to instruments data"),
-                    rx.text("• Role-gated routes (User cannot open /admin)"),
-                    rx.text("• Session is an HMAC-signed cookie verified on the server"),
-                    align="start",
-                    spacing="2",
-                ),
-                padding="1.25rem",
-                border_radius="10px",
-                background=rx.color("gray", 1),
-                border=f"1px solid {rx.color('gray', 5)}",
+                justify="end",
                 width="100%",
+                margin_top="3",
             ),
-            spacing="5",
-            width="100%",
-            align="start",
+            max_width="28rem",
         ),
-        title="Admin",
+        open=InventoryState.form_open,
+        on_open_change=lambda open: rx.cond(
+            open,
+            rx.console_log(""),
+            InventoryState.close_form,
+        ),
+    )
+
+
+def _admin_item_row(item: dict) -> rx.Component:
+    return rx.table.row(
+        rx.table.cell(
+            rx.vstack(
+                rx.text(item["name"], weight="bold"),
+                rx.text(item["category"], size="1", color=rx.color("gray", 10)),
+                spacing="1",
+                align="start",
+            )
+        ),
+        rx.table.cell(rx.text(f'${item["price"]}')),
+        rx.table.cell(rx.text(item["stock_quantity"])),
+        rx.table.cell(
+            rx.vstack(
+                _stock_badge(item),
+                rx.select.root(
+                    rx.select.trigger(placeholder="Tag", size="1"),
+                    rx.select.content(
+                        rx.select.item("Auto", value="auto"),
+                        rx.select.item("Low Stock", value="low_stock"),
+                        rx.select.item("Overstock", value="overstock"),
+                        rx.select.item("In Stock", value="normal"),
+                    ),
+                    value=item["stock_tag"],
+                    on_change=lambda tag: InventoryState.set_item_tag(item["id"], tag),
+                    size="1",
+                ),
+                spacing="2",
+                align="start",
+            )
+        ),
+        rx.table.cell(
+            rx.cond(
+                item["archived"],
+                rx.badge("Archived", color_scheme="gray", variant="outline"),
+                rx.badge("Active", color_scheme="green", variant="outline"),
+            )
+        ),
+        rx.table.cell(
+            rx.hstack(
+                rx.button(
+                    "Edit",
+                    size="1",
+                    variant="soft",
+                    on_click=lambda: InventoryState.open_edit(item["id"]),
+                ),
+                rx.cond(
+                    item["archived"],
+                    rx.button(
+                        "Restore",
+                        size="1",
+                        variant="soft",
+                        color_scheme="green",
+                        on_click=lambda: InventoryState.restore_item(item["id"]),
+                    ),
+                    rx.button(
+                        "Archive",
+                        size="1",
+                        variant="soft",
+                        color_scheme="amber",
+                        on_click=lambda: InventoryState.archive_item(item["id"]),
+                    ),
+                ),
+                rx.button(
+                    "Delete",
+                    size="1",
+                    variant="soft",
+                    color_scheme="red",
+                    on_click=lambda: InventoryState.delete_item(item["id"]),
+                ),
+                spacing="2",
+            )
+        ),
+        align="center",
+    )
+
+
+def admin_page() -> rx.Component:
+    return rx.fragment(
+        _shell(
+            rx.vstack(
+                rx.hstack(
+                    rx.vstack(
+                        rx.heading("Inventory management", size="7"),
+                        rx.text(
+                            "Create, edit, archive, and tag stock for the User storefront.",
+                            color=rx.color("gray", 11),
+                        ),
+                        align="start",
+                        spacing="1",
+                    ),
+                    rx.spacer(),
+                    rx.button("Add product", on_click=InventoryState.open_create),
+                    width="100%",
+                    align="center",
+                ),
+                rx.cond(
+                    InventoryState.backend_label != "",
+                    rx.text(
+                        "Storage: ",
+                        InventoryState.backend_label,
+                        size="1",
+                        color=rx.color("gray", 10),
+                    ),
+                ),
+                rx.cond(
+                    InventoryState.error,
+                    rx.callout(
+                        InventoryState.error,
+                        icon="triangle_alert",
+                        color_scheme="red",
+                        width="100%",
+                    ),
+                ),
+                rx.cond(
+                    InventoryState.success,
+                    rx.callout(
+                        InventoryState.success,
+                        icon="check",
+                        color_scheme="green",
+                        width="100%",
+                    ),
+                ),
+                rx.hstack(
+                    rx.button(
+                        rx.cond(
+                            InventoryState.show_archived,
+                            "Showing archived",
+                            "Hiding archived",
+                        ),
+                        on_click=InventoryState.toggle_show_archived,
+                        variant="soft",
+                        size="2",
+                    ),
+                    rx.button(
+                        "Refresh",
+                        on_click=InventoryState.load_admin_inventory,
+                        variant="ghost",
+                        size="2",
+                    ),
+                    spacing="3",
+                ),
+                rx.cond(
+                    InventoryState.loading,
+                    rx.text("Loading inventory…"),
+                    rx.box(
+                        rx.table.root(
+                            rx.table.header(
+                                rx.table.row(
+                                    rx.table.column_header_cell("Item"),
+                                    rx.table.column_header_cell("Price"),
+                                    rx.table.column_header_cell("Stock"),
+                                    rx.table.column_header_cell("Stock tag"),
+                                    rx.table.column_header_cell("Status"),
+                                    rx.table.column_header_cell("Actions"),
+                                )
+                            ),
+                            rx.table.body(
+                                rx.foreach(InventoryState.items, _admin_item_row),
+                            ),
+                            width="100%",
+                            variant="surface",
+                        ),
+                        width="100%",
+                        overflow_x="auto",
+                    ),
+                ),
+                rx.cond(
+                    InventoryState.loading,
+                    rx.fragment(),
+                    rx.cond(
+                        InventoryState.items.length() == 0,
+                        rx.text("No products yet. Click Add product to create one."),
+                    ),
+                ),
+                spacing="4",
+                width="100%",
+                align="start",
+            ),
+            title="Admin",
+            wide=True,
+        ),
+        _inventory_form_dialog(),
+    )
+
+
+def _storefront_card(item: dict) -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            rx.hstack(
+                rx.heading(item["name"], size="4"),
+                rx.spacer(),
+                _stock_badge(item),
+                width="100%",
+                align="center",
+            ),
+            rx.text(item["category"], size="2", color=rx.color("gray", 11)),
+            rx.hstack(
+                rx.text(f'${item["price"]}', weight="bold", size="5"),
+                rx.spacer(),
+                rx.text(f'{item["stock_quantity"]} in stock', size="2"),
+                width="100%",
+                align="center",
+            ),
+            spacing="3",
+            align="start",
+            width="100%",
+        ),
+        padding="1.25rem",
+        border_radius="12px",
+        background=rx.color("gray", 1),
+        border=f"1px solid {rx.color('gray', 5)}",
+        width="100%",
     )
 
 
 def user_page() -> rx.Component:
     return _shell(
         rx.vstack(
-            rx.heading("User home", size="7"),
+            rx.heading("Storefront", size="7"),
             rx.text(
-                "You are signed in as a User. Browse instruments; admin-only tools stay hidden.",
-                color=rx.color("gray", 11),
-            ),
-            rx.link(rx.button("Browse instruments", size="3"), href="/instruments"),
-            rx.box(
-                rx.vstack(
-                    rx.text("User capabilities", weight="bold"),
-                    rx.text("• Read instruments list"),
-                    rx.text("• Cannot open the Admin dashboard"),
-                    rx.text("• Same signed-cookie session model as Admin"),
-                    align="start",
-                    spacing="2",
-                ),
-                padding="1.25rem",
-                border_radius="10px",
-                background=rx.color("gray", 1),
-                border=f"1px solid {rx.color('gray', 5)}",
-                width="100%",
-            ),
-            spacing="5",
-            width="100%",
-            align="start",
-        ),
-        title="User",
-    )
-
-
-def instruments_page() -> rx.Component:
-    return _shell(
-        rx.vstack(
-            rx.heading("Instruments", size="7"),
-            rx.text(
-                "Pure Python Reflex UI reading from a Supabase Postgres table.",
-                size="3",
+                "Active products only — archived items are hidden by Admins.",
                 color=rx.color("gray", 11),
             ),
             rx.cond(
-                InstrumentsState.using_demo_data,
+                InventoryState.error,
                 rx.callout(
-                    InstrumentsState.status,
-                    icon="info",
-                    color_scheme="amber",
-                    width="100%",
-                ),
-                rx.text(InstrumentsState.status, size="2", color=rx.color("gray", 10)),
-            ),
-            rx.cond(
-                InstrumentsState.error,
-                rx.callout(
-                    InstrumentsState.error,
+                    InventoryState.error,
                     icon="triangle_alert",
                     color_scheme="red",
                     width="100%",
                 ),
+            ),
+            rx.cond(
+                InventoryState.loading,
+                rx.text("Loading store…"),
                 rx.vstack(
-                    rx.foreach(
-                        InstrumentsState.instruments,
-                        lambda instrument: rx.hstack(
-                            rx.badge(instrument["id"], variant="soft"),
-                            rx.text(instrument["name"], size="5", weight="medium"),
-                            spacing="3",
-                            align="center",
-                            padding_y="2",
-                            border_bottom=f"1px solid {rx.color('gray', 4)}",
-                            width="100%",
-                        ),
-                    ),
-                    rx.cond(
-                        InstrumentsState.instruments.length() == 0,
-                        rx.text("No rows yet. Run supabase/setup.sql in the SQL Editor."),
-                    ),
-                    spacing="1",
+                    rx.foreach(InventoryState.items, _storefront_card),
+                    spacing="3",
                     width="100%",
+                ),
+            ),
+            rx.cond(
+                InventoryState.loading,
+                rx.fragment(),
+                rx.cond(
+                    InventoryState.items.length() == 0,
+                    rx.callout(
+                        "No products available right now.",
+                        icon="info",
+                        color_scheme="gray",
+                        width="100%",
+                    ),
                 ),
             ),
             rx.button(
                 "Refresh",
-                on_click=InstrumentsState.load_instruments,
+                on_click=InventoryState.load_storefront,
                 variant="soft",
             ),
             spacing="5",
             width="100%",
             align="start",
         ),
-        title="Instruments",
+        title="User",
+        wide=True,
     )
 
 
 def index() -> rx.Component:
-    """Root: send people to login or their role home."""
     return rx.fragment(
         rx.center(
             rx.text("Redirecting…", color=rx.color("gray", 11)),
@@ -347,18 +563,12 @@ app.add_page(
 app.add_page(
     admin_page,
     route="/admin",
-    title="Admin dashboard",
-    on_load=AuthState.require_admin,
+    title="Admin · Inventory",
+    on_load=[AuthState.require_admin, InventoryState.load_admin_inventory],
 )
 app.add_page(
     user_page,
     route="/user",
-    title="User home",
-    on_load=AuthState.require_user,
-)
-app.add_page(
-    instruments_page,
-    route="/instruments",
-    title="Instruments",
-    on_load=[AuthState.require_login, InstrumentsState.load_instruments],
+    title="Storefront",
+    on_load=[AuthState.require_user, InventoryState.load_storefront],
 )

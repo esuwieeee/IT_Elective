@@ -6,6 +6,8 @@ assets/external/
 .web
 .env
 .venv/
+data/
+
 __pycache__/
 *.egg-info/
 .DS_Store

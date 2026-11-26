@@ -237,17 +237,18 @@ class AuthState(rx.State):
         self.error = ""
         return rx.redirect("/login")
 
-    def _verified(self) -> dict[str, str] | None:
+    def verified_session(self) -> dict[str, str] | None:
+        """Server-side verified session payload, or None if missing/invalid."""
         return _verify_session(self.auth_session)
 
     @rx.event
     def require_login(self):
-        if not self._verified():
+        if not self.verified_session():
             return rx.redirect("/login")
 
     @rx.event
     def require_admin(self):
-        data = self._verified()
+        data = self.verified_session()
         if not data:
             return rx.redirect("/login")
         if data["role"] != "admin":
@@ -255,14 +256,14 @@ class AuthState(rx.State):
 
     @rx.event
     def require_user(self):
-        data = self._verified()
+        data = self.verified_session()
         if not data:
             return rx.redirect("/login")
         if data["role"] != "user":
             return rx.redirect("/admin")
 
     def _home_for_role(self) -> Any:
-        data = self._verified()
+        data = self.verified_session()
         if not data:
             return rx.redirect("/login")
         if data["role"] == "admin":
@@ -273,11 +274,11 @@ class AuthState(rx.State):
 
     @rx.event
     def redirect_if_logged_in(self):
-        if self._verified():
+        if self.verified_session():
             return self._home_for_role()
 
     @rx.event
     def redirect_from_index(self):
-        if self._verified():
+        if self.verified_session():
             return self._home_for_role()
         return rx.redirect("/login")

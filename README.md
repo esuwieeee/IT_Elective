@@ -1,6 +1,8 @@
 # Reflex + Supabase (local)
 
-A pure-Python [Reflex](https://reflex.dev) web app with **Admin / User dual login** (HMAC-signed cookie session) and an `instruments` list from [Supabase](https://supabase.com).
+A pure-Python [Reflex](https://reflex.dev) web app with **Admin / User dual login** (HMAC-signed cookie session) and **Admin inventory CRUD** (create, edit, archive, stock tags) plus a **User storefront**.
+
+Inventory is stored in `data/inventory.json` locally by default. Optional Supabase table: [`supabase/inventory.sql`](supabase/inventory.sql).
 
 ## Prerequisites
 
