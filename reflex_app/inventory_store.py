@@ -11,6 +11,7 @@ from typing import Any
 from postgrest import APIError
 
 from reflex_app.currency import format_php
+from reflex_app.instrument_images import image_url_for
 from reflex_app.supabase_client import credentials_configured, get_supabase
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -102,6 +103,9 @@ def _normalize(row: dict[str, Any]) -> dict[str, Any]:
     item["effective_tag"] = effective_stock_tag(item)
     item["tag_label"] = stock_tag_label(item["effective_tag"])
     item["price_label"] = format_php(item["price"])
+    item["image_url"] = image_url_for(
+        item["name"], item["category"], item["description"]
+    )
     return item
 
 

@@ -249,27 +249,31 @@ def _filters() -> rx.Component:
 
 
 def _product_visual(item: dict) -> rx.Component:
-    return rx.center(
-        rx.vstack(
-            rx.icon("music", size=40, color=PRIMARY),
-            rx.text(
-                item["category"],
-                font_size="0.65rem",
-                font_weight="700",
-                letter_spacing="0.14em",
-                text_transform="uppercase",
-                color=ON_SURFACE_VARIANT,
+    return rx.box(
+        rx.image(
+            src=item["image_url"],
+            alt=item["name"],
+            width="100%",
+            height="100%",
+            object_fit="cover",
+            object_position="center",
+            transition="transform 0.7s ease",
+            _hover={"transform": "scale(1.05)"},
+        ),
+        # Soft gold wash so cards stay on-brand
+        rx.box(
+            position="absolute",
+            inset="0",
+            background=(
+                "linear-gradient(180deg, rgba(249,249,252,0.05) 40%, "
+                "rgba(36,26,0,0.28) 100%)"
             ),
-            spacing="3",
-            align="center",
+            pointer_events="none",
         ),
         width="100%",
         height="16rem",
         border_radius="0.5rem",
-        background=(
-            f"linear-gradient(160deg, {SURFACE_CONTAINER} 0%, "
-            f"{SURFACE_LOWEST} 55%, {PRIMARY_FIXED}33 100%)"
-        ),
+        background=SURFACE_CONTAINER,
         position="relative",
         overflow="hidden",
     )
