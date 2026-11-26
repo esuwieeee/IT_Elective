@@ -511,7 +511,7 @@ def _checkout_log() -> rx.Component:
             ),
             rx.spacer(),
             rx.badge(
-                rx.fragment(AdminSyncState.order_count, " orders"),
+                rx.fragment(AdminSyncState.desk_order_count, " orders"),
                 variant="solid",
                 high_contrast=True,
                 style={"background": ADMIN_ACCENT, "color": "#fff8e0"},
@@ -520,14 +520,14 @@ def _checkout_log() -> rx.Component:
             align="center",
         ),
         rx.text(
-            "Live checkout ledger for the store — totals include every saved order.",
+            "Updates automatically every few seconds when shoppers check out.",
             size="2",
             color=ADMIN_MUTED,
         ),
         rx.flex(
-            _metric("Total orders", AdminSyncState.order_count),
-            _metric("Units sold", AdminSyncState.units_sold),
-            _metric("Revenue", AdminSyncState.revenue_label),
+            _metric("Total orders", AdminSyncState.desk_order_count),
+            _metric("Units sold", AdminSyncState.desk_units_sold),
+            _metric("Revenue", AdminSyncState.desk_revenue_label),
             width="100%",
             spacing="3",
             wrap="wrap",
@@ -673,15 +673,42 @@ def admin_inventory_view() -> rx.Component:
                         spacing="3",
                     ),
                     _live_sync_banner(),
-                    rx.cond(
-                        InventoryState.backend_label != "",
-                        rx.text(
-                            "Storage: ",
-                            InventoryState.backend_label,
-                            size="2",
-                            color=ADMIN_INK,
-                            font_weight="600",
+                    # Orders & revenue first — visible without scrolling past 140 inventory rows.
+                    _checkout_log(),
+                    rx.divider(border_color=ADMIN_BORDER),
+                    rx.hstack(
+                        rx.vstack(
+                            rx.text(
+                                "Inventory desk",
+                                font_size="0.7rem",
+                                font_weight="700",
+                                letter_spacing="0.14em",
+                                text_transform="uppercase",
+                                color=ADMIN_ACCENT,
+                            ),
+                            rx.heading(
+                                "Stock catalog",
+                                font_family=FONT_DISPLAY,
+                                font_size="1.5rem",
+                                font_weight="600",
+                                color=ADMIN_INK,
+                            ),
+                            spacing="1",
+                            align="start",
                         ),
+                        rx.spacer(),
+                        rx.cond(
+                            InventoryState.backend_label != "",
+                            rx.text(
+                                "Storage: ",
+                                InventoryState.backend_label,
+                                size="2",
+                                color=ADMIN_INK,
+                                font_weight="600",
+                            ),
+                        ),
+                        width="100%",
+                        align="center",
                     ),
                     rx.cond(
                         InventoryState.error != "",
@@ -785,7 +812,6 @@ def admin_inventory_view() -> rx.Component:
                             ),
                         ),
                     ),
-                    _checkout_log(),
                     spacing="4",
                     width="100%",
                     align="start",

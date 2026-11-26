@@ -47,11 +47,26 @@ class AdminSyncState(rx.State):
     def visible_order_count(self) -> int:
         return len(self.visible_orders)
 
+    @rx.var
+    def desk_order_count(self) -> int:
+        return int(self.order_count or 0)
+
+    @rx.var
+    def desk_units_sold(self) -> int:
+        return int(self.units_sold or 0)
+
+    @rx.var
+    def desk_revenue_label(self) -> str:
+        """Always recompute a display label so the Admin desk stays in sync."""
+        if self.revenue_label:
+            return str(self.revenue_label)
+        return format_php(float(self.revenue or 0))
+
     def _apply_stats(self, stats: dict[str, Any]) -> None:
         self.order_count = int(stats.get("order_count") or 0)
         self.units_sold = int(stats.get("units_sold") or 0)
         self.revenue = float(stats.get("revenue") or 0)
-        self.revenue_label = str(stats.get("revenue_label") or format_php(0))
+        self.revenue_label = str(stats.get("revenue_label") or format_php(self.revenue))
 
     @rx.event
     def set_order_search(self, value: str):
