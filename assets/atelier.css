@@ -11,6 +11,21 @@
   opacity: 1 !important;
 }
 
+/* Login username/password — typed text + placeholders must stay black */
+.login-field input,
+.login-field .rt-TextFieldInput {
+  color: #1a1c1e !important;
+  caret-color: #1a1c1e !important;
+  -webkit-text-fill-color: #1a1c1e !important;
+}
+
+.login-field input::placeholder,
+.login-field .rt-TextFieldInput::placeholder {
+  color: #1a1c1e !important;
+  -webkit-text-fill-color: #1a1c1e !important;
+  opacity: 1 !important;
+}
+
 /* Thermal / paper store receipt */
 .store-receipt-backdrop {
   animation: receipt-fade-in 0.28s ease-out;
