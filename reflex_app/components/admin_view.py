@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import reflex as rx
 
+from reflex_app.admin_sync_state import AdminSyncState
 from reflex_app.components.badges import stock_badge
 from reflex_app.components.layout import app_shell
 from reflex_app.inventory_state import InventoryState
@@ -198,6 +199,102 @@ def _item_row(item: dict) -> rx.Component:
     )
 
 
+def _order_row(order: dict) -> rx.Component:
+    return rx.table.row(
+        rx.table.cell(rx.code(order["short_id"])),
+        rx.table.cell(rx.text(order["created_label"], size="2")),
+        rx.table.cell(rx.text(order["user_email"], size="2")),
+        rx.table.cell(rx.text(order["summary"], size="2")),
+        rx.table.cell(rx.text("$", order["total"], weight="bold")),
+        rx.table.cell(rx.badge(order["item_count"], variant="soft")),
+        align="center",
+    )
+
+
+def _live_sync_banner() -> rx.Component:
+    return rx.hstack(
+        rx.cond(
+            AdminSyncState.live_update_flash,
+            rx.badge("Live update", color_scheme="green", variant="solid"),
+            rx.badge("Auto-sync", color_scheme="gray", variant="soft"),
+        ),
+        rx.text(AdminSyncState.sync_note, size="2", color=rx.color("gray", 11)),
+        rx.spacer(),
+        rx.text(
+            "Last sync ",
+            AdminSyncState.last_synced_label,
+            size="1",
+            color=rx.color("gray", 10),
+        ),
+        # Poll every 3s: updates stock from User checkouts + order log.
+        rx.moment(
+            interval=3000,
+            on_change=AdminSyncState.poll_admin_sync,
+            display="none",
+        ),
+        width="100%",
+        align="center",
+        padding="0.75rem 1rem",
+        border_radius="10px",
+        background=rx.color("gray", 1),
+        border=f"1px solid {rx.color('gray', 5)}",
+    )
+
+
+def _checkout_log() -> rx.Component:
+    return rx.vstack(
+        rx.hstack(
+            rx.heading("Checkout / order log", size="5"),
+            rx.badge(
+                AdminSyncState.order_count,
+                color_scheme="blue",
+                variant="soft",
+            ),
+            spacing="2",
+            align="center",
+        ),
+        rx.text(
+            "Incoming User checkouts appear here automatically. "
+            "Stock in the table above updates from the same sync.",
+            size="2",
+            color=rx.color("gray", 11),
+        ),
+        rx.cond(
+            AdminSyncState.orders.length() == 0,
+            rx.callout(
+                "No checkouts yet. When a User completes checkout, the order shows here.",
+                icon="info",
+                color_scheme="gray",
+                width="100%",
+            ),
+            rx.box(
+                rx.table.root(
+                    rx.table.header(
+                        rx.table.row(
+                            rx.table.column_header_cell("Order"),
+                            rx.table.column_header_cell("When"),
+                            rx.table.column_header_cell("User"),
+                            rx.table.column_header_cell("Items"),
+                            rx.table.column_header_cell("Total"),
+                            rx.table.column_header_cell("Qty"),
+                        )
+                    ),
+                    rx.table.body(rx.foreach(AdminSyncState.orders, _order_row)),
+                    width="100%",
+                    variant="surface",
+                    size="2",
+                ),
+                width="100%",
+                overflow_x="auto",
+            ),
+        ),
+        spacing="3",
+        width="100%",
+        align="start",
+        padding_top="2",
+    )
+
+
 def admin_inventory_view() -> rx.Component:
     return rx.fragment(
         app_shell(
@@ -206,7 +303,8 @@ def admin_inventory_view() -> rx.Component:
                     rx.vstack(
                         rx.heading("Inventory management", size="7"),
                         rx.text(
-                            "Create, edit, archive, and tag stock for the User storefront.",
+                            "Create, edit, archive, and tag stock. "
+                            "Checkout deductions sync live into this dashboard.",
                             color=rx.color("gray", 11),
                         ),
                         align="start",
@@ -219,6 +317,7 @@ def admin_inventory_view() -> rx.Component:
                     wrap="wrap",
                     spacing="3",
                 ),
+                _live_sync_banner(),
                 rx.cond(
                     InventoryState.backend_label != "",
                     rx.text(
@@ -258,8 +357,12 @@ def admin_inventory_view() -> rx.Component:
                         size="2",
                     ),
                     rx.button(
-                        "Refresh",
-                        on_click=InventoryState.load_admin_inventory,
+                        "Refresh now",
+                        on_click=[
+                            InventoryState.load_admin_inventory,
+                            AdminSyncState.load_orders,
+                            AdminSyncState.poll_admin_sync,
+                        ],
                         variant="ghost",
                         size="2",
                     ),
@@ -298,6 +401,7 @@ def admin_inventory_view() -> rx.Component:
                         rx.text("No products yet. Click Add product to create one."),
                     ),
                 ),
+                _checkout_log(),
                 spacing="4",
                 width="100%",
                 align="start",

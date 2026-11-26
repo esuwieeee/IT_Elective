@@ -5,6 +5,7 @@ A pure-Python [Reflex](https://reflex.dev) web app with:
 - **Admin / User dual login** (HMAC-signed sessions)
 - **Admin inventory CRUD** (create, edit, archive, stock tags)
 - **User storefront, cart, and checkout** (stock validation + order confirmation)
+- **Admin live sync** — checkout deducts stock immediately; Admin dashboard polls stock + order log every 3s
 
 Architecture: UI in `reflex_app/components/`, business logic in `*_state.py` / `*_store.py`.
 

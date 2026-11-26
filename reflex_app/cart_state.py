@@ -190,7 +190,8 @@ class CartState(rx.State):
 
         total = round(sum(line["line_total"] for line in validated_lines), 2)
 
-        # Decrement stock for each line, then record the order.
+        # Automatic stock deduction into the shared inventory store, then
+        # append a checkout log entry for the Admin dashboard (live-polled).
         for line in validated_lines:
             updated = await inventory.decrement_stock(line["item_id"], line["quantity"])
             if updated is None:
