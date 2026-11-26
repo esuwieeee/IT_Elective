@@ -161,7 +161,8 @@ class AuthState(rx.State):
         self.error = ""
 
     @rx.event
-    def login(self):
+    def login(self, _form_data: dict[str, Any] | None = None):
+        """Sign in from the button or from Enter inside the login form."""
         self.loading = True
         self.error = ""
         username = self.username.strip()
