@@ -8,7 +8,7 @@ from reflex_app.admin_sync_state import AdminSyncState
 from reflex_app.components.badges import stock_badge
 from reflex_app.components.layout import app_shell
 from reflex_app.inventory_state import InventoryState
-from reflex_app.inventory_store import LOW_STOCK_THRESHOLD, OVERSTOCK_THRESHOLD
+from reflex_app.inventory_store import LOW_STOCK_THRESHOLD
 from reflex_app.theme import (
     FONT_DISPLAY,
     INVERSE_SURFACE,
@@ -112,18 +112,18 @@ def _form_dialog() -> rx.Component:
                 rx.select.root(
                     rx.select.trigger(placeholder="Stock tag", width="100%"),
                     rx.select.content(
-                        rx.select.item("Auto (from thresholds)", value="auto"),
+                        rx.select.item("Auto (from quantity)", value="auto"),
+                        rx.select.item("In Stock", value="normal"),
                         rx.select.item("Low Stock", value="low_stock"),
-                        rx.select.item("Overstock", value="overstock"),
-                        rx.select.item("In Stock (normal)", value="normal"),
+                        rx.select.item("Out of Stock", value="out_of_stock"),
                     ),
                     value=InventoryState.form_stock_tag,
                     on_change=InventoryState.set_form_stock_tag,
                     width="100%",
                 ),
                 rx.text(
-                    f"Auto uses Low ≤ {LOW_STOCK_THRESHOLD}, "
-                    f"Overstock ≥ {OVERSTOCK_THRESHOLD}.",
+                    f"Auto: Out of Stock at 0, Low Stock ≤ {LOW_STOCK_THRESHOLD}, "
+                    "otherwise In Stock.",
                     size="1",
                     color=SECONDARY,
                 ),
@@ -211,9 +211,9 @@ def _item_row(item: dict) -> rx.Component:
                     rx.select.trigger(placeholder="Tag", size="1"),
                     rx.select.content(
                         rx.select.item("Auto", value="auto"),
-                        rx.select.item("Low Stock", value="low_stock"),
-                        rx.select.item("Overstock", value="overstock"),
                         rx.select.item("In Stock", value="normal"),
+                        rx.select.item("Low Stock", value="low_stock"),
+                        rx.select.item("Out of Stock", value="out_of_stock"),
                     ),
                     value=item["stock_tag"],
                     on_change=lambda tag: InventoryState.set_item_tag(item["id"], tag),

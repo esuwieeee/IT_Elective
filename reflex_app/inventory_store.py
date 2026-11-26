@@ -19,9 +19,8 @@ LOCAL_FILE = DATA_DIR / "inventory.json"
 CATALOG_SEED = Path(__file__).resolve().parent / "catalog_seed.json"
 
 LOW_STOCK_THRESHOLD = 5
-OVERSTOCK_THRESHOLD = 50
 
-STOCK_TAGS = ("auto", "low_stock", "overstock", "normal")
+STOCK_TAGS = ("auto", "low_stock", "out_of_stock", "normal")
 
 DEPARTMENTS = (
     "Guitars, Basses & Fretted Instruments",
@@ -34,22 +33,33 @@ DEPARTMENTS = (
 )
 
 
+def _coerce_stock_tag(tag: str) -> str:
+    """Normalize legacy tags; drop overstock."""
+    value = (tag or "auto").lower()
+    if value == "overstock":
+        return "auto"
+    if value in STOCK_TAGS:
+        return value
+    return "auto"
+
+
 def effective_stock_tag(item: dict[str, Any]) -> str:
-    tag = (item.get("stock_tag") or "auto").lower()
-    if tag in ("low_stock", "overstock", "normal"):
-        return tag
+    """In Stock / Low Stock / Out of Stock only (no Overstock)."""
+    tag = _coerce_stock_tag(str(item.get("stock_tag") or "auto"))
     qty = int(item.get("stock_quantity") or 0)
+    if qty <= 0:
+        return "out_of_stock"
+    if tag in ("low_stock", "out_of_stock", "normal"):
+        return tag
     if qty <= LOW_STOCK_THRESHOLD:
         return "low_stock"
-    if qty >= OVERSTOCK_THRESHOLD:
-        return "overstock"
     return "normal"
 
 
 def stock_tag_label(tag: str) -> str:
     return {
         "low_stock": "Low Stock",
-        "overstock": "Overstock",
+        "out_of_stock": "Out of Stock",
         "normal": "In Stock",
         "auto": "Auto",
     }.get(tag, tag)
@@ -95,7 +105,7 @@ def _normalize(row: dict[str, Any]) -> dict[str, Any]:
         "description": str(row.get("description") or "").strip(),
         "price": float(row.get("price") or 0),
         "stock_quantity": int(row.get("stock_quantity") or 0),
-        "stock_tag": str(row.get("stock_tag") or "auto"),
+        "stock_tag": _coerce_stock_tag(str(row.get("stock_tag") or "auto")),
         "archived": bool(row.get("archived")),
         "created_at": int(row.get("created_at") or 0),
         "updated_at": int(row.get("updated_at") or 0),

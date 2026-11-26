@@ -10,8 +10,8 @@ def stock_badge(item: dict) -> rx.Component:
         item["tag_label"],
         color_scheme=rx.match(
             item["effective_tag"],
+            ("out_of_stock", "red"),
             ("low_stock", "amber"),
-            ("overstock", "orange"),
             ("normal", "grass"),
             "gray",
         ),

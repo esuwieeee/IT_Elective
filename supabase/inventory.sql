@@ -9,7 +9,7 @@ create table if not exists inventory (
   price double precision not null check (price >= 0),
   stock_quantity integer not null check (stock_quantity >= 0),
   stock_tag text not null default 'auto'
-    check (stock_tag in ('auto', 'low_stock', 'overstock', 'normal')),
+    check (stock_tag in ('auto', 'low_stock', 'out_of_stock', 'normal')),
   archived boolean not null default false,
   created_at bigint not null,
   updated_at bigint not null
