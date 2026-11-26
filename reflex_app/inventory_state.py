@@ -7,6 +7,7 @@ import reflex as rx
 from reflex_app.auth import AuthState
 from reflex_app.currency import parse_money
 from reflex_app import inventory_store as store
+from reflex_app.inventory_store import DEPARTMENTS
 
 
 def _parse_price(value: str) -> float | None:
@@ -31,16 +32,45 @@ class InventoryState(rx.State):
     loading: bool = False
     show_archived: bool = True
 
+    # Storefront filters
+    category_filter: str = "All"
+    search_query: str = ""
+    departments: list[str] = list(DEPARTMENTS)
+
     # Form
     form_open: bool = False
     form_mode: str = "create"  # create | edit
     editing_id: str = ""
     form_name: str = ""
     form_category: str = ""
+    form_description: str = ""
     form_price: str = ""
     form_stock: str = ""
     form_stock_tag: str = "auto"
     form_error: str = ""
+
+    @rx.var
+    def visible_items(self) -> list[dict]:
+        """Apply department + search filters for the User storefront."""
+        query = self.search_query.strip().lower()
+        selected = self.category_filter
+        results: list[dict] = []
+        for item in self.items:
+            if selected not in ("", "All") and item.get("category") != selected:
+                continue
+            if query:
+                hay = (
+                    f"{item.get('name', '')} {item.get('category', '')} "
+                    f"{item.get('description', '')}"
+                ).lower()
+                if query not in hay:
+                    continue
+            results.append(item)
+        return results
+
+    @rx.var
+    def visible_count(self) -> int:
+        return len(self.visible_items)
 
     @rx.event
     async def load_admin_inventory(self):
@@ -77,11 +107,20 @@ class InventoryState(rx.State):
         return InventoryState.load_admin_inventory
 
     @rx.event
+    def set_category_filter(self, value: str):
+        self.category_filter = value or "All"
+
+    @rx.event
+    def set_search_query(self, value: str):
+        self.search_query = value
+
+    @rx.event
     def open_create(self):
         self.form_mode = "create"
         self.editing_id = ""
         self.form_name = ""
-        self.form_category = ""
+        self.form_category = DEPARTMENTS[0]
+        self.form_description = ""
         self.form_price = ""
         self.form_stock = ""
         self.form_stock_tag = "auto"
@@ -99,6 +138,7 @@ class InventoryState(rx.State):
         self.editing_id = item_id
         self.form_name = str(match["name"])
         self.form_category = str(match["category"])
+        self.form_description = str(match.get("description") or "")
         self.form_price = f'{match["price"]}'
         self.form_stock = f'{match["stock_quantity"]}'
         self.form_stock_tag = str(match.get("stock_tag") or "auto")
@@ -118,6 +158,10 @@ class InventoryState(rx.State):
     @rx.event
     def set_form_category(self, value: str):
         self.form_category = value
+
+    @rx.event
+    def set_form_description(self, value: str):
+        self.form_description = value
 
     @rx.event
     def set_form_price(self, value: str):
@@ -140,6 +184,7 @@ class InventoryState(rx.State):
 
         name = self.form_name.strip()
         category = self.form_category.strip()
+        description = self.form_description.strip()
         price = _parse_price(self.form_price)
         qty = _parse_qty(self.form_stock)
         tag = self.form_stock_tag if self.form_stock_tag in store.STOCK_TAGS else "auto"
@@ -148,7 +193,10 @@ class InventoryState(rx.State):
             self.form_error = "Item name is required."
             return
         if not category:
-            self.form_error = "Category / description is required."
+            self.form_error = "Department / category is required."
+            return
+        if not description:
+            self.form_error = "Store description is required."
             return
         if price is None:
             self.form_error = "Enter a valid PHP price (0 or greater)."
@@ -160,6 +208,7 @@ class InventoryState(rx.State):
         payload = {
             "name": name,
             "category": category,
+            "description": description,
             "price": price,
             "stock_quantity": qty,
             "stock_tag": tag,

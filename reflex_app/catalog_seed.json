@@ -1,0 +1,1262 @@
+[
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Entry-Level Dreadnought Acoustic Guitar",
+    "price": 3800.0,
+    "description": "Full-size 41-inch steel-string acoustic with a built-in truss rod and warm, resonant projection for beginners.",
+    "sku": "001",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Cutaway Acoustic-Electric Guitar",
+    "price": 8990.0,
+    "description": "Stage-ready acoustic featuring a single cutaway, onboard 3-band EQ preamp, and built-in chromatic tuner.",
+    "sku": "002",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Solid-Top Folk OM Acoustic Guitar",
+    "price": 14500.0,
+    "description": "Orchestra-model body with a solid Sitka spruce top delivering articulate fingerstyle clarity and balanced mids.",
+    "sku": "003",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "12-String Jumbo Acoustic-Electric Guitar",
+    "price": 16800.0,
+    "description": "Rich, shimmering chorus-like resonance with a deep jumbo body and onboard acoustic pickup system.",
+    "sku": "004",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "3/4-Size Travel Acoustic Guitar",
+    "price": 4500.0,
+    "description": "Compact scale length ideal for younger learners, travelers, and comfortable couch practice, complete with gig bag.",
+    "sku": "005",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "4/4 Classical Nylon-String Guitar",
+    "price": 4200.0,
+    "description": "Wide cedar-topped fingerboard with soft nylon strings designed for classical, flamenco, and fingerpicking students.",
+    "sku": "006",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Thin-Body Crossover Nylon Electric Guitar",
+    "price": 13900.0,
+    "description": "Slim acoustic-electric nylon guitar engineered for gigging musicians seeking warm bossa nova tones without feedback.",
+    "sku": "007",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Classic S-Style Electric Guitar (HSS)",
+    "price": 12990.0,
+    "description": "Versatile solid-body electric equipped with two single-coils and a bridge humbucker for clean funk to rock leads.",
+    "sku": "008",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Traditional T-Style Single-Cut Electric",
+    "price": 13500.0,
+    "description": "Iconic ash-body electric guitar offering snappy bridge twang and warm neck tones for country, indie, and blues.",
+    "sku": "009",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Single-Cut Dual-Humbucker Rock Guitar",
+    "price": 18900.0,
+    "description": "Mahogany body with dual high-output humbuckers delivering thick sustain and punchy crunch for classic and hard rock.",
+    "sku": "010",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Semi-Hollow Body Jazz & Blues Electric",
+    "price": 22500.0,
+    "description": "Double-cutaway maple semi-hollow body with center block for airy, resonant warmth and controlled stage feedback.",
+    "sku": "011",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "24-Fret Modern Superstrat Electric Guitar",
+    "price": 24900.0,
+    "description": "Fast-playing satin maple neck, double-locking tremolo bridge, and high-gain pickups built for metal and shred.",
+    "sku": "012",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "7-String Extended-Range Electric Guitar",
+    "price": 27500.0,
+    "description": "Extended low-B string with a 26.5-inch scale length for tight, articulate modern progressive and heavy riffs.",
+    "sku": "013",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Left-Handed Strat-Style Electric Guitar",
+    "price": 13490.0,
+    "description": "Dedicated left-handed contoured body, reverse controls, and three single-coil pickups for southpaw guitarists.",
+    "sku": "014",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "4-String Classic P-Style Electric Bass",
+    "price": 14200.0,
+    "description": "Split single-coil pickup delivering foundational low-end thump that sits effortlessly in any studio or live mix.",
+    "sku": "015",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "4-String Active Modern J-Style Bass",
+    "price": 29990.0,
+    "description": "Slim fast-action neck with dual ceramic pickups and 3-band active EQ for crisp slap, funk, and rock tones.",
+    "sku": "016",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "5-String Extended-Range Electric Bass",
+    "price": 32500.0,
+    "description": "Added low-B string with high-mass bridge and dual humbuckers for gospel, session work, and heavy modern genres.",
+    "sku": "017",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "Acoustic-Electric Fretless Bass Guitar",
+    "price": 17900.0,
+    "description": "Deep spruce-top acoustic bass body producing upright-style warmth for unplugged sessions and intimate venues.",
+    "sku": "018",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "21\" Soprano Mahogany Ukulele",
+    "price": 1850.0,
+    "description": "Compact 4-string instrument with soft Aquila nylon strings, offering bright island tone for beginners and travelers.",
+    "sku": "019",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Guitars, Basses & Fretted Instruments",
+    "name": "26\" Tenor Acoustic-Electric Ukulele",
+    "price": 5600.0,
+    "description": "Larger tenor scale with wider fret spacing, koa laminate body, and onboard pickup for solo performers.",
+    "sku": "020",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "37-Key Mini Portable Practice Keyboard",
+    "price": 3490.0,
+    "description": "Battery-powered mini keyboard with 100 built-in tones and headphone jack, ideal for kids and travel sketching.",
+    "sku": "021",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "61-Key Lighted-Key Beginner Keyboard",
+    "price": 8950.0,
+    "description": "Interactive step-up lesson system with illuminated keys that guide beginners through built-in songs and chords.",
+    "sku": "022",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "61-Key Touch-Sensitive Arranger Keyboard",
+    "price": 11950.0,
+    "description": "Velocity-sensitive keys loaded with 600+ instrument voices, auto-accompaniment styles, and stereo speakers.",
+    "sku": "023",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "76-Key Semi-Weighted Gigging Keyboard",
+    "price": 19500.0,
+    "description": "Extended 76-note range in a lightweight chassis with split/layer modes for church and cover-band keyboardists.",
+    "sku": "024",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "88-Key Compact Weighted Digital Piano",
+    "price": 30170.0,
+    "description": "Full-size graded hammer-action keys replicating acoustic grand touch, bundled with sustain pedal and music rest.",
+    "sku": "025",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "88-Key Console Home Digital Piano",
+    "price": 48500.0,
+    "description": "Rosewood-finish cabinet digital piano featuring triple-sensor keys, 3-pedal unit, and matching bench.",
+    "sku": "026",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "88-Key Professional Stage Piano",
+    "price": 79900.0,
+    "description": "Tour-grade stage piano with dedicated acoustic/electric piano engines, balanced XLR outs, and tactile drawbars.",
+    "sku": "027",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "61-Key Performance Synthesizer",
+    "price": 64990.0,
+    "description": "Lightweight gigging synth featuring real-time sound-shaping knobs, phrase pads, and studio-grade PCM/VA engines.",
+    "sku": "028",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "37-Key Analog Monophonic Bass Synth",
+    "price": 24800.0,
+    "description": "Pure analog signal path with dual oscillators, ladder filter, and step sequencer for fat leads and sub-basses.",
+    "sku": "029",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "49-Key Polyphonic Analog Synthesizer",
+    "price": 54500.0,
+    "description": "8-voice true analog polysynth with onboard digital effects, arpeggiator, and OLED waveform display.",
+    "sku": "030",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "61-Key Music Production Workstation",
+    "price": 82000.0,
+    "description": "All-in-one composition powerhouse combining a 16-track sequencer, sampler, and thousands of orchestral/synth sounds.",
+    "sku": "031",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "61-Key Dual-Manual Combo Organ",
+    "price": 74000.0,
+    "description": "Authentic tonewheel organ emulation with physical harmonic drawbars, rotary speaker simulation, and percussion.",
+    "sku": "032",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "25-Key Mini USB MIDI Controller",
+    "price": 5490.0,
+    "description": "Ultra-portable beatmaker controller with 8 backlit velocity pads, 8 assignable rotary knobs, and DAW software bundle.",
+    "sku": "033",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "49-Key Semi-Weighted MIDI Controller",
+    "price": 11200.0,
+    "description": "Studio-focused USB controller featuring faders, transport buttons, pitch/mod wheels, and smart chord/scale modes.",
+    "sku": "034",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "61-Key Smart Studio MIDI Controller",
+    "price": 16900.0,
+    "description": "Full-featured MIDI keyboard with aftertouch, deep DAW integration, and 5-pin MIDI out for hardware synths.",
+    "sku": "035",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "88-Key Hammer-Action MIDI Controller",
+    "price": 26500.0,
+    "description": "Weighted piano-feel MIDI master keyboard designed for film composers and virtual instrument pianists.",
+    "sku": "036",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "Desktop Groovebox & Sampler Synth",
+    "price": 23900.0,
+    "description": "Standalone electronic music production box with polyphonic synth tracks, sample slicing, and battery operation.",
+    "sku": "037",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "32-Key Student Melodica with Hose",
+    "price": 1450.0,
+    "description": "Breath-powered keyboard wind instrument with hard carrying case, mouthpiece, and flexible extension tube.",
+    "sku": "038",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "72-Bass Beginner Piano Accordion",
+    "price": 34500.0,
+    "description": "Lightweight acoustic accordion with 34 treble keys, 5 treble registers, padded shoulder straps, and hard case.",
+    "sku": "039",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Keyboards, Pianos & Synthesizers",
+    "name": "48\" Traditional Upright Acoustic Piano",
+    "price": 165000.0,
+    "description": "Polished ebony upright acoustic piano with solid spruce soundboard, German hammer felt, and soft-close fallboard.",
+    "sku": "040",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "5-Piece Complete Acoustic Drum Set",
+    "price": 26500.0,
+    "description": "Standard rock setup (22\" kick, 14\" snare, 10\"/12\"/16\" toms) bundled with double-braced stands, cymbals, and throne.",
+    "sku": "041",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "4-Piece Compact Jazz Acoustic Shell Pack",
+    "price": 24900.0,
+    "description": "Poplar/mahogany shells with an 18\" bass drum tailored for small club gigs, jazz combos, and tight stage footprints.",
+    "sku": "042",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "3-Piece Junior Kids Acoustic Drum Kit",
+    "price": 12800.0,
+    "description": "Scaled-down 16\" bass drum, snare, and tom kit built for young drummers ages 4 to 10, including sticks and stool.",
+    "sku": "043",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "14\" x 6.5\" Hammered Steel Snare Drum",
+    "price": 9800.0,
+    "description": "Crisp, high-volume metal snare drum delivering cutting rimshots and sensitive ghost-note articulation.",
+    "sku": "044",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "14\" x 5.5\" 100% Maple Wood Snare Drum",
+    "price": 13500.0,
+    "description": "Warm, resonant 8-ply North American maple shell fitted with die-cast hoops and 20-strand snare wires.",
+    "sku": "045",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "Compact Electronic Mesh Drum Kit",
+    "price": 28900.0,
+    "description": "Apartment-friendly e-kit with quiet dual-zone mesh snare/tom pads, 15 drum presets, and USB-MIDI output.",
+    "sku": "046",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "Intermediate Electronic Drum Kit with Hi-Hat Stand",
+    "price": 55950.0,
+    "description": "Upgraded electronic kit featuring a real movable hi-hat controller, chokeable crash cymbals, and mesh kick tower.",
+    "sku": "047",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "9-Pad Electronic Percussion Multipads",
+    "price": 21500.0,
+    "description": "Velocity-sensitive sample pad with onboard percussion library, WAV import via USB, and loop recording.",
+    "sku": "048",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "4-Piece B20 Bronze Cymbal Box Set",
+    "price": 22000.0,
+    "description": "Hand-hammered cast bronze pack including 14\" hi-hats, 16\" crash, 20\" ride, and a free 18\" thin crash cymbal.",
+    "sku": "049",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "4-Piece Beginner Brass Cymbal Pack",
+    "price": 7500.0,
+    "description": "Durable entry-level cymbal set (14\" hi-hats, 16\" crash, 20\" ride) engineered for practice rooms and school bands.",
+    "sku": "050",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "Double-Chain Single Bass Drum Pedal",
+    "price": 4800.0,
+    "description": "Smooth dual-chain cam drive with adjustable spring tension, dual-surface beater, and solid steel baseplate.",
+    "sku": "051",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "Twin Double Bass Drum Pedal",
+    "price": 11900.0,
+    "description": "Heavy-duty double kick pedal with precision universal drive shaft and quad-sided beaters for fast metal footwork.",
+    "sku": "052",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "Birch Wood Acoustic String Cajon",
+    "price": 3200.0,
+    "description": "Portable box drum with adjustable internal snare wires, delivering deep bass slaps and crisp snare hits.",
+    "sku": "053",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "10\" & 11\" Siam Oak Conga Set with Stand",
+    "price": 18500.0,
+    "description": "Matched quinto and conga drums fitted with natural buffalo skin heads and a height-adjustable double stand.",
+    "sku": "054",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "6\" & 7\" Traditional Wood Bongo Drums",
+    "price": 3600.0,
+    "description": "Tunable hardwood bongos with chrome-plated rims and rawhide heads for Latin, acoustic, and percussion setups.",
+    "sku": "055",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "12\" Hand-Carved Rope-Tuned Djembe",
+    "price": 4900.0,
+    "description": "Authentic West African-style mahogany goblet drum with goatskin head producing booming bass and sharp slaps.",
+    "sku": "056",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "Half-Moon Double-Row Tambourine",
+    "price": 850.0,
+    "description": "Ergonomic cushioned-grip tambourine with 16 pairs of bright steel jingles for vocalists and percussionists.",
+    "sku": "057",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "36-Bar Wind Chimes with Mounting Clamp",
+    "price": 3900.0,
+    "description": "Solid anodized aluminum chimes mounted on a hardwood bar for shimmering orchestral and ballad accents.",
+    "sku": "058",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "32-Note Aluminum Glockenspiel Bell Kit",
+    "price": 4600.0,
+    "description": "Student percussion kit featuring tuned aluminum bars, practice pad, adjustable stand, mallets, and backpack bag.",
+    "sku": "059",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Drums & Percussion",
+    "name": "12\" Dual-Sided Rubber Drum Practice Pad",
+    "price": 1250.0,
+    "description": "Quiet gum-rubber surface with realistic snare rebound on one side and firm workout surface on the reverse.",
+    "sku": "060",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "15W Practice Guitar Combo Amp",
+    "price": 4990.0,
+    "description": "Compact bedroom amplifier featuring clean and overdrive channels, 3-band EQ, aux input, and headphone jack.",
+    "sku": "061",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "50W Stage Modeling Guitar Amplifier",
+    "price": 14990.0,
+    "description": "Gig-volume amp packed with classic amp voicings, built-in reverb, delay, modulation, and USB recording out.",
+    "sku": "062",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "100W 2x12 Twin-Speaker Guitar Combo Amp",
+    "price": 24500.0,
+    "description": "High-headroom stage combo with dual 12-inch speakers, effects loop, and footswitchable channels for band gigs.",
+    "sku": "063",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "15W All-Tube Class-A Guitar Combo Amp",
+    "price": 32900.0,
+    "description": "EL84 power tubes driving a 12-inch Celestion speaker for touch-sensitive blues breakup and harmonic warmth.",
+    "sku": "064",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "100W High-Gain Tube Head & 4x12 Cabinet",
+    "price": 68000.0,
+    "description": "Flagship rock and metal half-stack delivering crushing low-end punch, sparkling cleans, and stage-commanding volume.",
+    "sku": "065",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "40W Acoustic Guitar & Vocal Amp",
+    "price": 13800.0,
+    "description": "Dual-channel combo with XLR mic input, 1/4\" instrument channel, anti-feedback notch filter, and chorus/reverb.",
+    "sku": "066",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "25W Compact Bass Practice Amplifier",
+    "price": 6500.0,
+    "description": "8-inch custom bass driver with 3-band EQ, built-in compressor, and aux-in for clear home bass practice.",
+    "sku": "067",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "200W Lightweight Stage Bass Combo Amp",
+    "price": 25900.0,
+    "description": "15-inch speaker with switchable horn tweeter, balanced XLR DI out, and overdrive circuit for live bassists.",
+    "sku": "068",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "60W 3-Channel Keyboard & PA Combo Amp",
+    "price": 16400.0,
+    "description": "Full-range coaxial speaker system engineered to reproduce deep synth bass and sparkling piano highs cleanly.",
+    "sku": "069",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Mini Bluetooth Desktop Guitar Amp",
+    "price": 7900.0,
+    "description": "Rechargeable stereo desktop amplifier with wireless music streaming, app tone control, and 5 amp models.",
+    "sku": "070",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Analog Overdrive Guitar Pedal",
+    "price": 2890.0,
+    "description": "True-bypass stompbox delivering warm, mid-humped tube-like crunch to push solo leads or thicken rhythm tones.",
+    "sku": "071",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "High-Gain Metal Distortion Stompbox",
+    "price": 3200.0,
+    "description": "Tight, aggressive distortion pedal with built-in noise gate and 3-band parametric EQ for modern heavy tones.",
+    "sku": "072",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Vintage Silicon Fuzz Pedal",
+    "price": 3450.0,
+    "description": "Classic woolly saturation and singing sustain that cleans up dynamically with your guitar's volume knob.",
+    "sku": "073",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Digital Delay & Tap-Tempo Echo Pedal",
+    "price": 4600.0,
+    "description": "Versatile delay offering analog, tape, and crisp digital repeats up to 2 seconds with onboard tap tempo.",
+    "sku": "074",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Multi-Mode Stereo Reverb Pedal",
+    "price": 4950.0,
+    "description": "Studio-quality spring, plate, hall, and shimmer reverbs for expansive ambient soundscapes.",
+    "sku": "075",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Analog Bucket-Brigade Chorus Pedal",
+    "price": 3100.0,
+    "description": "Lush, shimmering modulation that adds stereo width and depth to clean arpeggios and 80s rock leads.",
+    "sku": "076",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Classic Cry-Style Wah-Wah Expression Pedal",
+    "price": 5800.0,
+    "description": "Heavy-duty die-cast rocker pedal delivering vocal-like frequency sweeps for funk rhythms and expressive solos.",
+    "sku": "077",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Studio Optical Compressor Guitar Pedal",
+    "price": 3500.0,
+    "description": "Transparent dynamic leveling and extended sustain with blend knob for country chicken-pickin' and funk.",
+    "sku": "078",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "5-Minute Phrase Looper Stompbox",
+    "price": 3990.0,
+    "description": "24-bit uncompressed loop recorder with unlimited overdubs, undo/redo function, and USB loop export.",
+    "sku": "079",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Amplifiers & Effects Pedals",
+    "name": "Multi-Effects Guitar Floor Processor",
+    "price": 11490.0,
+    "description": "All-in-one pedalboard with 60+ amp and effect models, expression pedal, built-in looper, and drum machine.",
+    "sku": "080",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Cardioid Dynamic Vocal Microphone",
+    "price": 1480.0,
+    "description": "Rugged handheld stage mic engineered to isolate vocals and reject background noise, with switch and XLR cable.",
+    "sku": "081",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Instrument Dynamic Snare & Amp Mic",
+    "price": 4950.0,
+    "description": "High-SPL dynamic microphone tailored for miking guitar cabinets, snare drums, and brass instruments.",
+    "sku": "082",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Large-Diaphragm Studio Condenser Mic",
+    "price": 6200.0,
+    "description": "48V phantom-powered studio mic with shockmount and pop filter for crisp vocals, acoustic guitars, and voiceovers.",
+    "sku": "083",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Matched Pair Small-Diaphragm Condenser Mics",
+    "price": 8900.0,
+    "description": "Stereo pencil condensers ideal for drum overheads, acoustic pianos, and ensemble room recordings.",
+    "sku": "084",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "USB Podcast & Streaming Broadcast Mic",
+    "price": 4800.0,
+    "description": "Plug-and-play desktop microphone with built-in headphone monitoring, gain dial, and tap-to-mute sensor.",
+    "sku": "085",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Dual-Channel UHF Wireless Handheld Mic System",
+    "price": 9500.0,
+    "description": "True-diversity wireless receiver with two metal handheld transmitters offering 60-meter interference-free range.",
+    "sku": "086",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "2-In / 2-Out USB-C Audio Interface",
+    "price": 6800.0,
+    "description": "Desktop recording interface with high-headroom mic preamps, Hi-Z instrument input, and zero-latency monitoring.",
+    "sku": "087",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "8-In / 8-Out Rackmount Audio Interface",
+    "price": 22900.0,
+    "description": "Multi-channel studio interface with 8 combo preamps and ADAT optical expansion for full-band drum tracking.",
+    "sku": "088",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "5\" Active Bi-Amped Studio Monitors (Pair)",
+    "price": 14500.0,
+    "description": "Nearfield reference speakers with Kevlar woofers and room-tuning EQ switches for accurate home studio mixing.",
+    "sku": "089",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "8\" Powered Studio Reference Subwoofer",
+    "price": 15900.0,
+    "description": "Front-firing studio sub with adjustable crossover and bypass footswitch for deep bass and EDM production.",
+    "sku": "090",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Closed-Back Studio Monitor Headphones",
+    "price": 3950.0,
+    "description": "Over-ear tracking headphones providing high passive isolation and flat frequency response without bleed.",
+    "sku": "091",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Open-Back Reference Mixing Headphones",
+    "price": 8400.0,
+    "description": "Breathable velour earpads and wide natural soundstage engineered for critical mastering and long mix sessions.",
+    "sku": "092",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "8-Channel Analog Audio Mixer with FX",
+    "price": 8200.0,
+    "description": "Compact live console featuring 4 mic preamps, 3-band EQ, 24 built-in digital reverbs/delays, and USB playback.",
+    "sku": "093",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "16-Channel Digital Stage Box & Tablet Mixer",
+    "price": 34900.0,
+    "description": "Wi-Fi controlled digital mixer with recallable preamps, parametric EQs, compressors, and multitrack USB recording.",
+    "sku": "094",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "12\" 1000W Active 2-Way PA Speaker",
+    "price": 16800.0,
+    "description": "High-output powered loudspeaker with DSP presets, Bluetooth streaming, and pole-mount socket for events and gigs.",
+    "sku": "095",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "15\" 1200W Powered PA Subwoofer",
+    "price": 23500.0,
+    "description": "Tour-ready birch plywood subwoofer delivering chest-thumping low end for mobile DJs and live bands.",
+    "sku": "096",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Portable Battery-Powered Column Array PA",
+    "price": 29500.0,
+    "description": "All-in-one busking and event PA system with 6-hour battery, 4-channel mixer, and wide horizontal dispersion.",
+    "sku": "097",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Wireless In-Ear Monitor (IEM) System",
+    "price": 12400.0,
+    "description": "UHF stereo transmitter, bodypack receiver, and noise-isolating earphones for crystal-clear stage monitoring.",
+    "sku": "098",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "Active Direct Injection (DI) Box",
+    "price": 2450.0,
+    "description": "Converts unbalanced high-impedance guitar/keyboard signals to balanced low-noise XLR feeds with ground lift.",
+    "sku": "099",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Pro Audio, Studio & Live Sound",
+    "name": "4-Channel Headphone Distribution Amplifier",
+    "price": 2100.0,
+    "description": "Compact studio splitter allowing up to four musicians to monitor with independent volume controls.",
+    "sku": "100",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "4/4 Solid Spruce Student Violin Outfit",
+    "price": 5400.0,
+    "description": "Hand-carved spruce and maple violin pre-fitted with strings, shipped with Brazilwood bow, rosin, and hard case.",
+    "sku": "101",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "1/2 Size Fractional Student Violin Kit",
+    "price": 4950.0,
+    "description": "Scaled-down violin tailored for young orchestra students ages 7 to 9, complete with shoulder rest and bow.",
+    "sku": "102",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "4/4 Silent Electric Violin with Headphones",
+    "price": 9800.0,
+    "description": "Solid-body electric violin with active pickup and headphone jack for late-night practice and amplified gigs.",
+    "sku": "103",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "16\" Handcrafted Acoustic Viola Outfit",
+    "price": 7200.0,
+    "description": "Rich, dark alto tone crafted from seasoned tonewoods, bundled with octagonal bow, rosin, and oblong case.",
+    "sku": "104",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "4/4 Full-Size Student Cello Outfit",
+    "price": 24500.0,
+    "description": "Laminated spruce and maple cello with adjustable steel endpin, padded gig bag, bow, and rosin cake.",
+    "sku": "105",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "3/4 Upright Double Bass with Padded Bag",
+    "price": 52000.0,
+    "description": "Orchestral and jazz double bass featuring ebony fingerboard, geared brass tuners, and French-style bow.",
+    "sku": "106",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "Closed-Hole C Flute with Offset G",
+    "price": 6800.0,
+    "description": "Silver-plated cupronickel student flute with split-E mechanism, cleaning rod, swab cloth, and plush case.",
+    "sku": "107",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "Bb Student ABS Resin Clarinet",
+    "price": 7400.0,
+    "description": "Durable matte-finish Boehm system clarinet with nickel-plated keys, mouthpiece, cork grease, and reeds.",
+    "sku": "108",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "Eb Gold-Lacquered Alto Saxophone",
+    "price": 19500.0,
+    "description": "Ergonomic keywork with high-F# key, leather pads, neck strap, mouthpiece, and contoured hard case.",
+    "sku": "109",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "Bb Brass Tenor Saxophone Outfit",
+    "price": 26800.0,
+    "description": "Warm, bold projection ideal for jazz bands and wind ensembles, complete with ligature, reeds, and case.",
+    "sku": "110",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "Standard Bb Student Brass Trumpet",
+    "price": 7800.0,
+    "description": "Lacquered yellow brass trumpet with smooth stainless-steel pistons, 7C mouthpiece, and valve oil.",
+    "sku": "111",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "Bb Student Tenor Slide Trombone",
+    "price": 9600.0,
+    "description": "Chrome-plated inner handslide for fast action, 8-inch brass bell, 12C mouthpiece, and slide cream.",
+    "sku": "112",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "Single F 3-Valve French Horn",
+    "price": 22500.0,
+    "description": "Lightweight single horn designed for beginner brass players with smooth rotary valves and hard shell case.",
+    "sku": "113",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "4-Valve Bb Upright Euphonium",
+    "price": 34000.0,
+    "description": "Mellow, lyrical brass voice for concert and marching bands, supplied with silver-plated mouthpiece and case.",
+    "sku": "114",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "10-Hole Diatonic Blues Harmonica (Key of C)",
+    "price": 1150.0,
+    "description": "Phosphor bronze reeds and ABS comb delivering airtight response for blues, folk, and rock bending.",
+    "sku": "115",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "12-Hole Chromatic Harmonica with Slide",
+    "price": 4200.0,
+    "description": "Button-activated slide mechanism providing all 12 chromatic notes for jazz standards and classical melodies.",
+    "sku": "116",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "17-Key Mahogany Thumb Piano (Kalimba)",
+    "price": 790.0,
+    "description": "Engraved ore-steel tines tuned to C major with tuning hammer, finger stalls, and velvet travel pouch.",
+    "sku": "117",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "14-String Rondalla Bandurria",
+    "price": 6500.0,
+    "description": "Traditional Philippine pear-shaped plucked lute crafted with spruce top and rosewood fretboard for rondalla ensembles.",
+    "sku": "118",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "12-Inch 13-Note Steel Tongue Drum",
+    "price": 2400.0,
+    "description": "Meditative, resonant percussion instrument played with mallets or hands, tuned to D major with carry bag.",
+    "sku": "119",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Band, Orchestral & Traditional Instruments",
+    "name": "22-String Celtic Lever Lap Harp",
+    "price": 18900.0,
+    "description": "Carved rosewood frame with color-coded nylon strings, sharpening levers, and tuning wrench.",
+    "sku": "120",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Clip-On Chromatic Digital Tuner",
+    "price": 350.0,
+    "description": "Swivel-screen headstock tuner with vibration sensing for fast tuning of guitars, basses, ukuleles, and violins.",
+    "sku": "121",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Phosphor Bronze Acoustic Guitar Strings (.012–.053)",
+    "price": 420.0,
+    "description": "Corrosion-resistant light-gauge string set engineered for balanced warmth, brightness, and tuning stability.",
+    "sku": "122",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Nickel-Wound Electric Guitar Strings (.009–.042)",
+    "price": 380.0,
+    "description": "Super-light electric string set offering effortless string bending, crisp attack, and long-lasting tone.",
+    "sku": "123",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "4-String Nickel-Plated Bass Guitar Strings (.045–.105)",
+    "price": 1150.0,
+    "description": "Long-scale roundwound bass strings delivering punchy low-end definition and smooth finger feel.",
+    "sku": "124",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "12-Pack Assorted Celluloid Guitar Picks",
+    "price": 180.0,
+    "description": "Variety pack containing thin (0.46mm), medium (0.71mm), and heavy (0.96mm) plectrums in a tin case.",
+    "sku": "125",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Quick-Release Spring Acoustic/Electric Capo",
+    "price": 320.0,
+    "description": "Lightweight aircraft-grade aluminum capo with silicone padding for buzz-free one-handed key changes.",
+    "sku": "126",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "2-Inch Woven Cotton Guitar Strap with Leather Ends",
+    "price": 390.0,
+    "description": "Adjustable heavy-duty strap with reinforced stitched leather ends and built-in pick holder pocket.",
+    "sku": "127",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Heavy-Duty Folding A-Frame Guitar Stand",
+    "price": 650.0,
+    "description": "Steel frame stand with soft EVA foam padding and non-slip rubber feet for acoustic, electric, or bass guitars.",
+    "sku": "128",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Auto-Grip Wall Mount Guitar Hanger",
+    "price": 450.0,
+    "description": "Hardwood wall block with gravity-activated safety yoke that securely locks your guitar headstock in place.",
+    "sku": "129",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "3-Meter Braided 1/4\" TS Instrument Cable",
+    "price": 590.0,
+    "description": "Low-noise shielded patch cable with durable tweed woven jacket and gold-plated straight/right-angle plugs.",
+    "sku": "130",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "6-Meter Balanced XLR Microphone Cable",
+    "price": 680.0,
+    "description": "Oxygen-free copper studio cable with heavy-duty metal XLR connectors for interference-free audio transmission.",
+    "sku": "131",
+    "stock_quantity": 3,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "6-Pack 6-Inch Flat Patch Cables for Pedalboards",
+    "price": 750.0,
+    "description": "Ultra-low-profile pancake plugs engineered to save space between stompboxes on crowded pedalboards.",
+    "sku": "132",
+    "stock_quantity": 8,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Isolated 8-Output Guitar Pedal Power Supply",
+    "price": 2950.0,
+    "description": "Noise-free multi-rail power brick with 9V, 12V, and 18V outputs and short-circuit protection for effects pedals.",
+    "sku": "133",
+    "stock_quantity": 18,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "20mm Padded Waterproof Acoustic Guitar Gig Bag",
+    "price": 1650.0,
+    "description": "600D Oxford nylon backpack case with neck-cradle pillow, rubberized bottom bumper, and front accessory pockets.",
+    "sku": "134",
+    "stock_quantity": 45,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Hardshell Molded Electric Guitar Flight Case",
+    "price": 4800.0,
+    "description": "Impact-resistant ABS shell with plush velvet interior, neck support, and TSA-approved locking latches.",
+    "sku": "135",
+    "stock_quantity": 120,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Double-Braced X-Style Keyboard Stand",
+    "price": 1350.0,
+    "description": "Heavy-duty steel keyboard stand with 7-position locking clutch and non-slip rubber end caps.",
+    "sku": "136",
+    "stock_quantity": 6,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Universal Polarity Piano Sustain Foot Pedal",
+    "price": 790.0,
+    "description": "Classic chrome-plated damper pedal with polarity switch compatible with all digital pianos and keyboards.",
+    "sku": "137",
+    "stock_quantity": 25,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Tripod Boom Microphone Stand with Mic Clip",
+    "price": 950.0,
+    "description": "Height-adjustable steel stand with telescoping boom arm, cable clips, and weighted base stability.",
+    "sku": "138",
+    "stock_quantity": 2,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Folding Orchestral Sheet Music Stand with Bag",
+    "price": 890.0,
+    "description": "Vented steel desk plate with page-retainer arms, tilting angle adjustment, and collapsible tripod legs.",
+    "sku": "139",
+    "stock_quantity": 55,
+    "stock_tag": "auto"
+  },
+  {
+    "category": "Essential Accessories, Cases & Maintenance",
+    "name": "Complete Guitar Care & String-Change Kit",
+    "price": 850.0,
+    "description": "All-in-one maintenance kit featuring 3-in-1 peg winder/cutter, fretboard lemon oil, body polish, and microfiber cloth.",
+    "sku": "140",
+    "stock_quantity": 14,
+    "stock_tag": "auto"
+  }
+]

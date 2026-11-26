@@ -14,17 +14,23 @@ def _product_card(item: dict) -> rx.Component:
     return rx.box(
         rx.vstack(
             rx.hstack(
-                rx.heading(item["name"], size="4"),
+                rx.badge(item["category"], variant="soft", size="1"),
                 rx.spacer(),
                 stock_badge(item),
                 width="100%",
                 align="center",
             ),
-            rx.text(item["category"], size="2", color=rx.color("gray", 11)),
+            rx.heading(item["name"], size="4"),
+            rx.text(
+                item["description"],
+                size="2",
+                color=rx.color("gray", 11),
+            ),
+            rx.spacer(),
             rx.hstack(
                 rx.text(item["price_label"], weight="bold", size="5"),
                 rx.spacer(),
-                rx.text(f'{item["stock_quantity"]} in stock', size="2"),
+                rx.text(item["stock_quantity"], " in stock", size="2"),
                 width="100%",
                 align="center",
             ),
@@ -44,6 +50,7 @@ def _product_card(item: dict) -> rx.Component:
         background=rx.color("gray", 1),
         border=f"1px solid {rx.color('gray', 5)}",
         width="100%",
+        height="100%",
     )
 
 
@@ -176,9 +183,10 @@ def _cart_panel() -> rx.Component:
 def user_storefront_view() -> rx.Component:
     return app_shell(
         rx.vstack(
-            rx.heading("Storefront", size="7"),
+            rx.heading("Online Musical Instrument Store", size="7"),
             rx.text(
-                "Browse active products, manage your cart, and check out.",
+                "140 curated instruments & accessories across 7 departments — "
+                "browse, filter, add to cart, and check out in PHP.",
                 color=rx.color("gray", 11),
             ),
             rx.cond(
@@ -190,13 +198,45 @@ def user_storefront_view() -> rx.Component:
                     width="100%",
                 ),
             ),
+            rx.hstack(
+                rx.input(
+                    placeholder="Search instruments…",
+                    value=InventoryState.search_query,
+                    on_change=InventoryState.set_search_query,
+                    width="100%",
+                    max_width="28rem",
+                    size="3",
+                ),
+                rx.select.root(
+                    rx.select.trigger(placeholder="Department", min_width="16rem"),
+                    rx.select.content(
+                        rx.select.item("All departments", value="All"),
+                        rx.foreach(
+                            InventoryState.departments,
+                            lambda dept: rx.select.item(dept, value=dept),
+                        ),
+                    ),
+                    value=InventoryState.category_filter,
+                    on_change=InventoryState.set_category_filter,
+                ),
+                rx.badge(
+                    InventoryState.visible_count,
+                    " items",
+                    variant="soft",
+                    size="2",
+                ),
+                spacing="3",
+                width="100%",
+                align="center",
+                wrap="wrap",
+            ),
             rx.flex(
                 rx.box(
                     rx.cond(
                         InventoryState.loading,
                         rx.text("Loading store…"),
                         rx.grid(
-                            rx.foreach(InventoryState.items, _product_card),
+                            rx.foreach(InventoryState.visible_items, _product_card),
                             columns=rx.breakpoints(
                                 initial="1", sm="2", lg="3", xl="4"
                             ),
@@ -208,9 +248,9 @@ def user_storefront_view() -> rx.Component:
                         InventoryState.loading,
                         rx.fragment(),
                         rx.cond(
-                            InventoryState.items.length() == 0,
+                            InventoryState.visible_count == 0,
                             rx.callout(
-                                "No products available right now.",
+                                "No products match this department or search.",
                                 icon="info",
                                 color_scheme="gray",
                                 width="100%",

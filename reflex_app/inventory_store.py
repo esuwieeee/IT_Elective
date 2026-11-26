@@ -15,11 +15,22 @@ from reflex_app.supabase_client import credentials_configured, get_supabase
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 LOCAL_FILE = DATA_DIR / "inventory.json"
+CATALOG_SEED = Path(__file__).resolve().parent / "catalog_seed.json"
 
 LOW_STOCK_THRESHOLD = 5
 OVERSTOCK_THRESHOLD = 50
 
 STOCK_TAGS = ("auto", "low_stock", "overstock", "normal")
+
+DEPARTMENTS = (
+    "Guitars, Basses & Fretted Instruments",
+    "Keyboards, Pianos & Synthesizers",
+    "Drums & Percussion",
+    "Amplifiers & Effects Pedals",
+    "Pro Audio, Studio & Live Sound",
+    "Band, Orchestral & Traditional Instruments",
+    "Essential Accessories, Cases & Maintenance",
+)
 
 
 def effective_stock_tag(item: dict[str, Any]) -> str:
@@ -44,42 +55,35 @@ def stock_tag_label(tag: str) -> str:
 
 
 def _seed_items() -> list[dict[str, Any]]:
+    """Load the Online Musical Instrument Store Catalog (140 PHP items)."""
     now = int(time.time())
-    return [
-        {
-            "id": str(uuid.uuid4()),
-            "name": "Acoustic Guitar",
-            "category": "Strings — beginner acoustic",
-            "price": 7499.00,
-            "stock_quantity": 3,
-            "stock_tag": "auto",
-            "archived": False,
-            "created_at": now,
-            "updated_at": now,
-        },
-        {
-            "id": str(uuid.uuid4()),
-            "name": "Drum Sticks (pair)",
-            "category": "Percussion — maple 5A",
-            "price": 450.00,
-            "stock_quantity": 120,
-            "stock_tag": "auto",
-            "archived": False,
-            "created_at": now,
-            "updated_at": now,
-        },
-        {
-            "id": str(uuid.uuid4()),
-            "name": "USB Audio Interface",
-            "category": "Recording — 2-in/2-out",
-            "price": 5499.00,
-            "stock_quantity": 18,
-            "stock_tag": "normal",
-            "archived": False,
-            "created_at": now,
-            "updated_at": now,
-        },
-    ]
+    if not CATALOG_SEED.exists():
+        return []
+    catalog = json.loads(CATALOG_SEED.read_text(encoding="utf-8"))
+    items: list[dict[str, Any]] = []
+    for row in catalog:
+        items.append(
+            {
+                "id": str(uuid.uuid4()),
+                "name": row["name"],
+                "category": row["category"],
+                "description": row.get("description") or "",
+                "price": float(row["price"]),
+                "stock_quantity": int(row.get("stock_quantity") or 10),
+                "stock_tag": str(row.get("stock_tag") or "auto"),
+                "archived": False,
+                "created_at": now,
+                "updated_at": now,
+            }
+        )
+    return items
+
+
+def reseed_from_catalog() -> list[dict[str, Any]]:
+    """Replace local inventory with the full catalog (keeps orders intact)."""
+    items = [_normalize(item) for item in _seed_items()]
+    _write_local(items)
+    return items
 
 
 def _normalize(row: dict[str, Any]) -> dict[str, Any]:
@@ -87,6 +91,7 @@ def _normalize(row: dict[str, Any]) -> dict[str, Any]:
         "id": str(row.get("id") or ""),
         "name": str(row.get("name") or "").strip(),
         "category": str(row.get("category") or "").strip(),
+        "description": str(row.get("description") or "").strip(),
         "price": float(row.get("price") or 0),
         "stock_quantity": int(row.get("stock_quantity") or 0),
         "stock_tag": str(row.get("stock_tag") or "auto"),
@@ -107,6 +112,9 @@ def _read_local() -> list[dict[str, Any]]:
         _write_local(items)
         return [_normalize(i) for i in items]
     raw = json.loads(LOCAL_FILE.read_text(encoding="utf-8"))
+    # Auto-upgrade tiny demo inventories to the full 140-item catalog once.
+    if len(raw) < 50 and CATALOG_SEED.exists():
+        return reseed_from_catalog()
     return [_normalize(i) for i in raw]
 
 
@@ -119,6 +127,7 @@ def _write_local(items: list[dict[str, Any]]) -> None:
                 "id": item["id"],
                 "name": item["name"],
                 "category": item["category"],
+                "description": item.get("description") or "",
                 "price": item["price"],
                 "stock_quantity": item["stock_quantity"],
                 "stock_tag": item["stock_tag"],
@@ -165,6 +174,7 @@ async def create_item(payload: dict[str, Any]) -> dict[str, Any]:
             "id": str(uuid.uuid4()),
             "name": payload["name"],
             "category": payload["category"],
+            "description": payload.get("description") or "",
             "price": payload["price"],
             "stock_quantity": payload["stock_quantity"],
             "stock_tag": payload.get("stock_tag") or "auto",
@@ -283,6 +293,7 @@ async def _upsert_supabase(item: dict[str, Any], *, insert: bool) -> None:
         "id": item["id"],
         "name": item["name"],
         "category": item["category"],
+        "description": item.get("description") or "",
         "price": item["price"],
         "stock_quantity": item["stock_quantity"],
         "stock_tag": item["stock_tag"],

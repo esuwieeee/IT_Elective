@@ -6,10 +6,11 @@ A pure-Python [Reflex](https://reflex.dev) web app with:
 - **Admin inventory CRUD** (create, edit, archive, stock tags)
 - **User storefront, cart, and checkout** (stock validation + order confirmation)
 - **Admin live sync** — checkout deducts stock immediately; Admin dashboard polls stock + order log every 3s
+- **Catalog** — 140 PHP-priced musical instruments across 7 departments (`reflex_app/catalog_seed.json`)
 
 Architecture: UI in `reflex_app/components/`, business logic in `*_state.py` / `*_store.py`.
 
-Inventory defaults to `data/inventory.json`. Orders go to `data/orders.json`. Optional Supabase: [`supabase/inventory.sql`](supabase/inventory.sql).
+Inventory defaults to `data/inventory.json` (auto-seeded from the catalog). Orders go to `data/orders.json`. Optional Supabase: [`supabase/inventory.sql`](supabase/inventory.sql).
 
 ## Prerequisites
 

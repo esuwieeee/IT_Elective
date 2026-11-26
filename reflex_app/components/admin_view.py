@@ -22,7 +22,7 @@ def _form_dialog() -> rx.Component:
                 )
             ),
             rx.dialog.description(
-                "Name, category/description, price, stock, and stock tag.",
+                "Name, department, store description, PHP price, stock, and tag.",
                 size="2",
                 margin_bottom="3",
             ),
@@ -31,15 +31,29 @@ def _form_dialog() -> rx.Component:
                 rx.input(
                     value=InventoryState.form_name,
                     on_change=InventoryState.set_form_name,
-                    placeholder="e.g. Acoustic Guitar",
+                    placeholder="e.g. Cutaway Acoustic-Electric Guitar",
                     width="100%",
                 ),
-                rx.text("Category / description", size="2", weight="medium"),
-                rx.input(
+                rx.text("Department", size="2", weight="medium"),
+                rx.select.root(
+                    rx.select.trigger(placeholder="Department", width="100%"),
+                    rx.select.content(
+                        rx.foreach(
+                            InventoryState.departments,
+                            lambda dept: rx.select.item(dept, value=dept),
+                        ),
+                    ),
                     value=InventoryState.form_category,
                     on_change=InventoryState.set_form_category,
-                    placeholder="e.g. Strings — beginner acoustic",
                     width="100%",
+                ),
+                rx.text("Store description", size="2", weight="medium"),
+                rx.text_area(
+                    value=InventoryState.form_description,
+                    on_change=InventoryState.set_form_description,
+                    placeholder="Storefront copy for shoppers…",
+                    width="100%",
+                    rows="3",
                 ),
                 rx.hstack(
                     rx.vstack(
@@ -126,9 +140,11 @@ def _item_row(item: dict) -> rx.Component:
         rx.table.cell(
             rx.vstack(
                 rx.text(item["name"], weight="bold"),
-                rx.text(item["category"], size="1", color=rx.color("gray", 10)),
+                rx.text(item["category"], size="1", color=rx.color("accent", 11)),
+                rx.text(item["description"], size="1", color=rx.color("gray", 10)),
                 spacing="1",
                 align="start",
+                max_width="28rem",
             )
         ),
         rx.table.cell(rx.text(item["price_label"])),
