@@ -1,6 +1,15 @@
 # Reflex + Supabase (local)
 
-A pure-Python [Reflex](https://reflex.dev) web app that reads an `instruments` table from [Supabase](https://supabase.com). Follow these steps on your machine for local hosting.
+A pure-Python [Reflex](https://reflex.dev) web app with **Admin / User dual login** (cookie session) and an `instruments` list from [Supabase](https://supabase.com).
+
+### Demo logins (no Supabase users required)
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.com` | `admin123` |
+| User | `user@example.com` | `user123` |
+
+Pick the matching **Admin** or **User** toggle on `/login`. Session cookies last 7 days. Optional DB users: run [`supabase/app_users.sql`](supabase/app_users.sql).
 
 ## Prerequisites
 
