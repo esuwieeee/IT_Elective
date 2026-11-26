@@ -201,7 +201,7 @@ def login_view() -> rx.Component:
                         line_height="1.15",
                     ),
                     rx.text(
-                        "Choose Admin or User, then sign in with your atelier credentials.",
+                        "Sign in with your atelier credentials to open the store.",
                         color=ON_SURFACE_VARIANT,
                         font_size="0.95rem",
                         line_height="1.6",
@@ -209,56 +209,6 @@ def login_view() -> rx.Component:
                     spacing="2",
                     width="100%",
                     align="start",
-                ),
-                rx.hstack(
-                    rx.button(
-                        "Admin",
-                        on_click=AuthState.select_admin,
-                        flex="1",
-                        style={
-                            "background": rx.cond(
-                                AuthState.selected_role == "admin",
-                                INVERSE_SURFACE,
-                                SURFACE_HIGH,
-                            ),
-                            "color": rx.cond(
-                                AuthState.selected_role == "admin",
-                                PRIMARY_FIXED,
-                                ON_SURFACE_VARIANT,
-                            ),
-                            "text_transform": "uppercase",
-                            "letter_spacing": "0.1em",
-                            "font_size": "0.7rem",
-                            "font_weight": "700",
-                            "border_radius": "999px",
-                            "height": "2.5rem",
-                        },
-                    ),
-                    rx.button(
-                        "User",
-                        on_click=AuthState.select_user,
-                        flex="1",
-                        style={
-                            "background": rx.cond(
-                                AuthState.selected_role == "user",
-                                INVERSE_SURFACE,
-                                SURFACE_HIGH,
-                            ),
-                            "color": rx.cond(
-                                AuthState.selected_role == "user",
-                                PRIMARY_FIXED,
-                                ON_SURFACE_VARIANT,
-                            ),
-                            "text_transform": "uppercase",
-                            "letter_spacing": "0.1em",
-                            "font_size": "0.7rem",
-                            "font_weight": "700",
-                            "border_radius": "999px",
-                            "height": "2.5rem",
-                        },
-                    ),
-                    width="100%",
-                    spacing="2",
                 ),
                 rx.vstack(
                     rx.text("Email", font_size="0.7rem", font_weight="700", letter_spacing="0.08em", text_transform="uppercase", color=SECONDARY),

@@ -79,8 +79,8 @@ def _verify_session(token: str) -> dict[str, str] | None:
     return {"email": email, "role": role, "name": name}
 
 
-def _authenticate(email: str, password: str, role: str) -> dict[str, str] | None:
-    """Match email/password/role against env-configured accounts only."""
+def _authenticate(email: str, password: str) -> dict[str, str] | None:
+    """Match email/password against env-configured accounts; role comes from the account."""
     email_l = email.lower().strip()
     for account in _env_accounts():
         if account["email"] != email_l:
@@ -90,9 +90,6 @@ def _authenticate(email: str, password: str, role: str) -> dict[str, str] | None
         right = hashlib.sha256(password.encode("utf-8")).digest()
         if not hmac.compare_digest(left, right):
             return None
-        if account["role"] != role:
-            # Password ok but wrong Admin/User toggle
-            return {"__wrong_role__": account["role"]}
         return {
             "email": account["email"],
             "role": account["role"],
@@ -102,11 +99,10 @@ def _authenticate(email: str, password: str, role: str) -> dict[str, str] | None
 
 
 class AuthState(rx.State):
-    """Login form + HMAC-signed cookie session for Admin / User."""
+    """Login form + HMAC-signed cookie session (role inferred from account)."""
 
     email: str = ""
     password: str = ""
-    selected_role: str = "user"
     error: str = ""
     loading: bool = False
 
@@ -158,30 +154,14 @@ class AuthState(rx.State):
         self.error = ""
 
     @rx.event
-    def select_admin(self):
-        self.selected_role = "admin"
-        self.error = ""
-
-    @rx.event
-    def select_user(self):
-        self.selected_role = "user"
-        self.error = ""
-
-    @rx.event
     def login(self):
         self.loading = True
         self.error = ""
         email = self.email.strip()
         password = self.password
-        role = self.selected_role
 
         if not email or not password:
             self.error = "Enter email and password."
-            self.loading = False
-            return
-
-        if role not in ("admin", "user"):
-            self.error = "Choose Admin or User."
             self.loading = False
             return
 
@@ -198,16 +178,7 @@ class AuthState(rx.State):
             self.loading = False
             return
 
-        account = _authenticate(email, password, role)
-        if account and account.get("__wrong_role__"):
-            real_role = str(account["__wrong_role__"]).title()
-            self.error = (
-                f"This account is a {real_role}. "
-                f"Switch the login type to {real_role}."
-            )
-            self.loading = False
-            return
-
+        account = _authenticate(email, password)
         if not account:
             self.error = "Invalid email or password."
             self.loading = False
