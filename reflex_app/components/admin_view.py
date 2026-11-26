@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import reflex as rx
 
 from reflex_app.admin_sync_state import AdminSyncState
@@ -355,30 +357,216 @@ def _live_sync_banner() -> rx.Component:
     )
 
 
+def _metric(label: str, value: Any) -> rx.Component:
+    return rx.vstack(
+        rx.text(
+            label,
+            font_size="0.65rem",
+            font_weight="700",
+            letter_spacing="0.12em",
+            text_transform="uppercase",
+            color=ADMIN_MUTED,
+        ),
+        rx.text(
+            value,
+            font_family=FONT_DISPLAY,
+            font_size="1.65rem",
+            font_weight="600",
+            color=ADMIN_INK,
+            line_height="1.2",
+        ),
+        spacing="1",
+        align="start",
+        flex="1",
+        min_width="8rem",
+        padding="0.9rem 1rem",
+        border_radius="0.5rem",
+        background=ADMIN_ROW,
+        border=f"1px solid {ADMIN_BORDER}",
+    )
+
+
+def _inventory_filters() -> rx.Component:
+    return rx.vstack(
+        rx.hstack(
+            rx.box(
+                rx.hstack(
+                    rx.icon("search", size=16, color=ADMIN_MUTED),
+                    rx.input(
+                        placeholder="Search inventory…",
+                        value=InventoryState.admin_search,
+                        on_change=InventoryState.set_admin_search,
+                        width="100%",
+                        class_name="login-field",
+                        style={
+                            "color": ADMIN_INK,
+                            "caret_color": ADMIN_INK,
+                            "background": ADMIN_ROW,
+                            "border_color": ADMIN_BORDER,
+                        },
+                    ),
+                    width="100%",
+                    align="center",
+                    spacing="2",
+                ),
+                width="100%",
+                flex="2",
+                class_name="login-field",
+            ),
+            rx.select.root(
+                rx.select.trigger(placeholder="Department", width="100%"),
+                rx.select.content(
+                    rx.select.item("All departments", value="All"),
+                    rx.foreach(
+                        InventoryState.departments,
+                        lambda dept: rx.select.item(dept, value=dept),
+                    ),
+                ),
+                value=InventoryState.admin_department,
+                on_change=InventoryState.set_admin_department,
+                size="2",
+                width="100%",
+                flex="1",
+                min_width="10rem",
+            ),
+            rx.select.root(
+                rx.select.trigger(placeholder="Stock", width="100%"),
+                rx.select.content(
+                    rx.select.item("All stock", value="All"),
+                    rx.select.item("In Stock", value="normal"),
+                    rx.select.item("Low Stock", value="low_stock"),
+                    rx.select.item("Out of Stock", value="out_of_stock"),
+                ),
+                value=InventoryState.admin_stock_filter,
+                on_change=InventoryState.set_admin_stock_filter,
+                size="2",
+                width="100%",
+                flex="1",
+                min_width="9rem",
+            ),
+            rx.select.root(
+                rx.select.trigger(placeholder="Status", width="100%"),
+                rx.select.content(
+                    rx.select.item("All status", value="All"),
+                    rx.select.item("Active", value="active"),
+                    rx.select.item("Archived", value="archived"),
+                ),
+                value=InventoryState.admin_status_filter,
+                on_change=InventoryState.set_admin_status_filter,
+                size="2",
+                width="100%",
+                flex="1",
+                min_width="8rem",
+            ),
+            rx.button(
+                "Clear",
+                on_click=InventoryState.clear_admin_filters,
+                variant="outline",
+                high_contrast=True,
+                size="2",
+                style={"color": ADMIN_INK, "border_color": ADMIN_BORDER},
+            ),
+            width="100%",
+            align="center",
+            spacing="3",
+            wrap="wrap",
+        ),
+        rx.text(
+            "Showing ",
+            InventoryState.admin_visible_count,
+            " of ",
+            InventoryState.items.length(),
+            " products",
+            size="2",
+            color=ADMIN_MUTED,
+            font_weight="600",
+        ),
+        spacing="2",
+        width="100%",
+        align="start",
+    )
+
+
 def _checkout_log() -> rx.Component:
     return rx.vstack(
         rx.hstack(
-            rx.heading(
-                "Checkout / order log",
-                font_family=FONT_DISPLAY,
-                font_size="1.5rem",
-                font_weight="600",
-                color=ADMIN_INK,
+            rx.vstack(
+                rx.text(
+                    "Orders desk",
+                    font_size="0.7rem",
+                    font_weight="700",
+                    letter_spacing="0.14em",
+                    text_transform="uppercase",
+                    color=ADMIN_ACCENT,
+                ),
+                rx.heading(
+                    "Orders & revenue",
+                    font_family=FONT_DISPLAY,
+                    font_size="1.5rem",
+                    font_weight="600",
+                    color=ADMIN_INK,
+                ),
+                spacing="1",
+                align="start",
             ),
+            rx.spacer(),
             rx.badge(
-                AdminSyncState.order_count,
+                rx.fragment(AdminSyncState.order_count, " orders"),
                 variant="solid",
                 high_contrast=True,
                 style={"background": ADMIN_ACCENT, "color": "#fff8e0"},
             ),
-            spacing="2",
+            width="100%",
             align="center",
         ),
         rx.text(
-            "Incoming User checkouts appear here automatically. "
-            "Stock in the table above updates from the same sync.",
+            "Live checkout ledger for the store — totals include every saved order.",
             size="2",
             color=ADMIN_MUTED,
+        ),
+        rx.flex(
+            _metric("Total orders", AdminSyncState.order_count),
+            _metric("Units sold", AdminSyncState.units_sold),
+            _metric("Revenue", AdminSyncState.revenue_label),
+            width="100%",
+            spacing="3",
+            wrap="wrap",
+        ),
+        rx.hstack(
+            rx.box(
+                rx.hstack(
+                    rx.icon("search", size=16, color=ADMIN_MUTED),
+                    rx.input(
+                        placeholder="Search orders by id, user, item…",
+                        value=AdminSyncState.order_search,
+                        on_change=AdminSyncState.set_order_search,
+                        width="100%",
+                        class_name="login-field",
+                        style={
+                            "color": ADMIN_INK,
+                            "caret_color": ADMIN_INK,
+                            "background": ADMIN_ROW,
+                            "border_color": ADMIN_BORDER,
+                        },
+                    ),
+                    width="100%",
+                    align="center",
+                    spacing="2",
+                ),
+                width="100%",
+                class_name="login-field",
+            ),
+            rx.text(
+                AdminSyncState.visible_order_count,
+                " shown",
+                size="2",
+                color=ADMIN_MUTED,
+                font_weight="600",
+                white_space="nowrap",
+            ),
+            width="100%",
+            align="center",
+            spacing="3",
         ),
         rx.cond(
             AdminSyncState.orders.length() == 0,
@@ -389,30 +577,42 @@ def _checkout_log() -> rx.Component:
                 high_contrast=True,
                 width="100%",
             ),
-            rx.box(
-                rx.table.root(
-                    rx.table.header(
-                        rx.table.row(
-                            rx.table.column_header_cell("Order"),
-                            rx.table.column_header_cell("When"),
-                            rx.table.column_header_cell("User"),
-                            rx.table.column_header_cell("Items"),
-                            rx.table.column_header_cell("Total"),
-                            rx.table.column_header_cell("Qty"),
-                        )
-                    ),
-                    rx.table.body(rx.foreach(AdminSyncState.orders, _order_row)),
+            rx.cond(
+                AdminSyncState.visible_order_count == 0,
+                rx.callout(
+                    "No orders match this search.",
+                    icon="info",
+                    color_scheme="gray",
+                    high_contrast=True,
                     width="100%",
-                    variant="surface",
-                    size="2",
                 ),
-                width="100%",
-                overflow_x="auto",
-                border_radius="0.75rem",
-                background=ADMIN_ROW,
-                box_shadow=SHADOW_SOFT,
-                border=f"1px solid {ADMIN_BORDER}",
-                padding="0.5rem",
+                rx.box(
+                    rx.table.root(
+                        rx.table.header(
+                            rx.table.row(
+                                rx.table.column_header_cell("Order"),
+                                rx.table.column_header_cell("When"),
+                                rx.table.column_header_cell("User"),
+                                rx.table.column_header_cell("Items"),
+                                rx.table.column_header_cell("Total"),
+                                rx.table.column_header_cell("Qty"),
+                            )
+                        ),
+                        rx.table.body(
+                            rx.foreach(AdminSyncState.visible_orders, _order_row)
+                        ),
+                        width="100%",
+                        variant="surface",
+                        size="2",
+                    ),
+                    width="100%",
+                    overflow_x="auto",
+                    border_radius="0.75rem",
+                    background=ADMIN_ROW,
+                    box_shadow=SHADOW_SOFT,
+                    border=f"1px solid {ADMIN_BORDER}",
+                    padding="0.5rem",
+                ),
             ),
         ),
         spacing="3",
@@ -530,6 +730,7 @@ def admin_inventory_view() -> rx.Component:
                         ),
                         spacing="3",
                     ),
+                    _inventory_filters(),
                     rx.cond(
                         InventoryState.loading,
                         rx.text(
@@ -537,41 +738,50 @@ def admin_inventory_view() -> rx.Component:
                             color=ADMIN_MUTED,
                             font_weight="600",
                         ),
-                        rx.box(
-                            rx.table.root(
-                                rx.table.header(
-                                    rx.table.row(
-                                        rx.table.column_header_cell("Item"),
-                                        rx.table.column_header_cell("Price"),
-                                        rx.table.column_header_cell("Stock"),
-                                        rx.table.column_header_cell("Stock tag"),
-                                        rx.table.column_header_cell("Status"),
-                                        rx.table.column_header_cell("Actions"),
-                                    )
-                                ),
-                                rx.table.body(
-                                    rx.foreach(InventoryState.items, _item_row),
-                                ),
-                                width="100%",
-                                variant="surface",
-                            ),
-                            width="100%",
-                            overflow_x="auto",
-                            border_radius="0.75rem",
-                            background=ADMIN_ROW,
-                            box_shadow=SHADOW_SOFT,
-                            border=f"1px solid {ADMIN_BORDER}",
-                            padding="0.5rem",
-                        ),
-                    ),
-                    rx.cond(
-                        InventoryState.loading,
-                        rx.fragment(),
                         rx.cond(
                             InventoryState.items.length() == 0,
                             rx.text(
                                 "No products yet. Click Add product to create one.",
                                 color=ADMIN_MUTED,
+                            ),
+                            rx.cond(
+                                InventoryState.admin_visible_count == 0,
+                                rx.callout(
+                                    "No products match this search or filter.",
+                                    icon="info",
+                                    color_scheme="gray",
+                                    high_contrast=True,
+                                    width="100%",
+                                ),
+                                rx.box(
+                                    rx.table.root(
+                                        rx.table.header(
+                                            rx.table.row(
+                                                rx.table.column_header_cell("Item"),
+                                                rx.table.column_header_cell("Price"),
+                                                rx.table.column_header_cell("Stock"),
+                                                rx.table.column_header_cell("Stock tag"),
+                                                rx.table.column_header_cell("Status"),
+                                                rx.table.column_header_cell("Actions"),
+                                            )
+                                        ),
+                                        rx.table.body(
+                                            rx.foreach(
+                                                InventoryState.admin_visible_items,
+                                                _item_row,
+                                            ),
+                                        ),
+                                        width="100%",
+                                        variant="surface",
+                                    ),
+                                    width="100%",
+                                    overflow_x="auto",
+                                    border_radius="0.75rem",
+                                    background=ADMIN_ROW,
+                                    box_shadow=SHADOW_SOFT,
+                                    border=f"1px solid {ADMIN_BORDER}",
+                                    padding="0.5rem",
+                                ),
                             ),
                         ),
                     ),

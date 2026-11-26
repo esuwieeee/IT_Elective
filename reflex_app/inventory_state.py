@@ -37,6 +37,12 @@ class InventoryState(rx.State):
     search_query: str = ""
     departments: list[str] = list(DEPARTMENTS)
 
+    # Admin desk filters
+    admin_search: str = ""
+    admin_department: str = "All"
+    admin_stock_filter: str = "All"  # All | normal | low_stock | out_of_stock
+    admin_status_filter: str = "All"  # All | active | archived
+
     # Form
     form_open: bool = False
     form_mode: str = "create"  # create | edit
@@ -71,6 +77,61 @@ class InventoryState(rx.State):
     @rx.var
     def visible_count(self) -> int:
         return len(self.visible_items)
+
+    @rx.var
+    def admin_visible_items(self) -> list[dict]:
+        """Department / stock / status / search filters for the Admin inventory table."""
+        query = self.admin_search.strip().lower()
+        dept = self.admin_department
+        stock = self.admin_stock_filter
+        status = self.admin_status_filter
+        results: list[dict] = []
+        for item in self.items:
+            if dept not in ("", "All") and item.get("category") != dept:
+                continue
+            if status == "active" and item.get("archived"):
+                continue
+            if status == "archived" and not item.get("archived"):
+                continue
+            tag = str(item.get("effective_tag") or "")
+            if stock not in ("", "All") and tag != stock:
+                continue
+            if query:
+                hay = (
+                    f"{item.get('name', '')} {item.get('category', '')} "
+                    f"{item.get('description', '')}"
+                ).lower()
+                if query not in hay:
+                    continue
+            results.append(item)
+        return results
+
+    @rx.var
+    def admin_visible_count(self) -> int:
+        return len(self.admin_visible_items)
+
+    @rx.event
+    def set_admin_search(self, value: str):
+        self.admin_search = value
+
+    @rx.event
+    def set_admin_department(self, value: str):
+        self.admin_department = value or "All"
+
+    @rx.event
+    def set_admin_stock_filter(self, value: str):
+        self.admin_stock_filter = value or "All"
+
+    @rx.event
+    def set_admin_status_filter(self, value: str):
+        self.admin_status_filter = value or "All"
+
+    @rx.event
+    def clear_admin_filters(self):
+        self.admin_search = ""
+        self.admin_department = "All"
+        self.admin_stock_filter = "All"
+        self.admin_status_filter = "All"
 
     @rx.event
     async def load_admin_inventory(self):

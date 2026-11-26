@@ -170,6 +170,24 @@ def list_orders(*, limit: int = 50) -> list[dict[str, Any]]:
     return formatted[: max(0, limit)]
 
 
+def summarize_orders() -> dict[str, Any]:
+    """Aggregate checkout totals for the Admin orders desk."""
+    orders = _read()
+    revenue = 0.0
+    units = 0
+    for order in orders:
+        revenue += float(order.get("total") or 0)
+        for line in order.get("lines") or []:
+            units += int(line.get("quantity") or 0)
+    revenue = round(revenue, 2)
+    return {
+        "order_count": len(orders),
+        "units_sold": units,
+        "revenue": revenue,
+        "revenue_label": format_php(revenue),
+    }
+
+
 def orders_fingerprint() -> str:
     """Cheap change detector for live Admin sync (no full payload compare)."""
     if not ORDERS_FILE.exists():
