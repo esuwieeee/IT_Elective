@@ -10,32 +10,37 @@ from reflex_app.components.admin_view import admin_inventory_view
 from reflex_app.components.layout import login_view
 from reflex_app.components.storefront_view import user_storefront_view
 from reflex_app.inventory_state import InventoryState
+from reflex_app.theme import GLOBAL_STYLE, STYLESHEETS
 
 
 def index() -> rx.Component:
     return rx.center(
-        rx.text("Redirecting…", color=rx.color("gray", 11)),
+        rx.text("Redirecting…", color="#635d58"),
         min_height="100vh",
+        background="#f9f9fc",
     )
 
 
-app = rx.App()
+app = rx.App(
+    stylesheets=STYLESHEETS,
+    style=GLOBAL_STYLE,
+)
 app.add_page(
     index,
     route="/",
-    title="Inventory · Sign in",
+    title="Opus & Pearl · Sign in",
     on_load=AuthState.redirect_from_index,
 )
 app.add_page(
     login_view,
     route="/login",
-    title="Sign in · Admin or User",
+    title="Opus & Pearl · Enter the Chamber",
     on_load=AuthState.redirect_if_logged_in,
 )
 app.add_page(
     admin_inventory_view,
     route="/admin",
-    title="Admin · Inventory",
+    title="Opus & Pearl · Atelier Desk",
     on_load=[
         AuthState.require_admin,
         InventoryState.load_admin_inventory,
@@ -46,6 +51,6 @@ app.add_page(
 app.add_page(
     user_storefront_view,
     route="/user",
-    title="Storefront & Cart",
+    title="Opus & Pearl · Chamber Collection",
     on_load=[AuthState.require_user, InventoryState.load_storefront],
 )

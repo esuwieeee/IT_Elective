@@ -1,4 +1,4 @@
-"""Shared visual badges."""
+"""Shared visual badges — atelier palette."""
 
 from __future__ import annotations
 
@@ -11,9 +11,15 @@ def stock_badge(item: dict) -> rx.Component:
         color_scheme=rx.match(
             item["effective_tag"],
             ("low_stock", "amber"),
-            ("overstock", "purple"),
-            ("normal", "green"),
+            ("overstock", "orange"),
+            ("normal", "grass"),
             "gray",
         ),
         variant="soft",
+        style={
+            "text_transform": "uppercase",
+            "letter_spacing": "0.06em",
+            "font_size": "0.65rem",
+            "font_weight": "700",
+        },
     )

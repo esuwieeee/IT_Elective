@@ -1,12 +1,13 @@
-# Reflex + Supabase (local)
+# Opus & Pearl — Reflex musical instrument store
 
-A pure-Python [Reflex](https://reflex.dev) web app with:
+A pure-Python [Reflex](https://reflex.dev) atelier storefront (Opus & Pearl UI) with:
 
 - **Admin / User dual login** (HMAC-signed sessions)
 - **Admin inventory CRUD** (create, edit, archive, stock tags)
-- **User storefront, cart, and checkout** (stock validation + order confirmation)
+- **User Chamber Collection storefront, Chamber Bag cart, and checkout** (stock validation + order confirmation)
 - **Admin live sync** — checkout deducts stock immediately; Admin dashboard polls stock + order log every 3s
 - **Catalog** — 140 PHP-priced musical instruments across 7 departments (`reflex_app/catalog_seed.json`)
+- **UI** — Playfair Display + Manrope, gold atelier palette — Reflex Python only (no HTML/JS UI code)
 
 Architecture: UI in `reflex_app/components/`, business logic in `*_state.py` / `*_store.py`.
 

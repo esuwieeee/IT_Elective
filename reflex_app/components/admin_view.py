@@ -1,4 +1,4 @@
-"""Admin inventory UI (components only)."""
+"""Admin inventory UI — Opus & Pearl atelier chrome."""
 
 from __future__ import annotations
 
@@ -9,6 +9,31 @@ from reflex_app.components.badges import stock_badge
 from reflex_app.components.layout import app_shell
 from reflex_app.inventory_state import InventoryState
 from reflex_app.inventory_store import LOW_STOCK_THRESHOLD, OVERSTOCK_THRESHOLD
+from reflex_app.theme import (
+    FONT_DISPLAY,
+    INVERSE_SURFACE,
+    ON_SURFACE,
+    ON_SURFACE_VARIANT,
+    OUTLINE_VARIANT,
+    PRIMARY,
+    PRIMARY_FIXED,
+    SECONDARY,
+    SHADOW_SOFT,
+    SURFACE_HIGH,
+    SURFACE_LOW,
+    SURFACE_LOWEST,
+)
+
+
+def _label(text: str) -> rx.Component:
+    return rx.text(
+        text,
+        font_size="0.7rem",
+        font_weight="700",
+        letter_spacing="0.08em",
+        text_transform="uppercase",
+        color=SECONDARY,
+    )
 
 
 def _form_dialog() -> rx.Component:
@@ -17,24 +42,26 @@ def _form_dialog() -> rx.Component:
             rx.dialog.title(
                 rx.cond(
                     InventoryState.form_mode == "create",
-                    "Add product",
-                    "Edit product",
-                )
+                    "Add instrument",
+                    "Edit instrument",
+                ),
+                font_family=FONT_DISPLAY,
             ),
             rx.dialog.description(
                 "Name, department, store description, PHP price, stock, and tag.",
                 size="2",
                 margin_bottom="3",
+                color=ON_SURFACE_VARIANT,
             ),
             rx.vstack(
-                rx.text("Item name", size="2", weight="medium"),
+                _label("Item name"),
                 rx.input(
                     value=InventoryState.form_name,
                     on_change=InventoryState.set_form_name,
                     placeholder="e.g. Cutaway Acoustic-Electric Guitar",
                     width="100%",
                 ),
-                rx.text("Department", size="2", weight="medium"),
+                _label("Department"),
                 rx.select.root(
                     rx.select.trigger(placeholder="Department", width="100%"),
                     rx.select.content(
@@ -47,7 +74,7 @@ def _form_dialog() -> rx.Component:
                     on_change=InventoryState.set_form_category,
                     width="100%",
                 ),
-                rx.text("Store description", size="2", weight="medium"),
+                _label("Store description"),
                 rx.text_area(
                     value=InventoryState.form_description,
                     on_change=InventoryState.set_form_description,
@@ -57,7 +84,7 @@ def _form_dialog() -> rx.Component:
                 ),
                 rx.hstack(
                     rx.vstack(
-                        rx.text("Price", size="2", weight="medium"),
+                        _label("Price"),
                         rx.input(
                             value=InventoryState.form_price,
                             on_change=InventoryState.set_form_price,
@@ -68,7 +95,7 @@ def _form_dialog() -> rx.Component:
                         spacing="1",
                     ),
                     rx.vstack(
-                        rx.text("Stock quantity", size="2", weight="medium"),
+                        _label("Stock quantity"),
                         rx.input(
                             value=InventoryState.form_stock,
                             on_change=InventoryState.set_form_stock,
@@ -81,7 +108,7 @@ def _form_dialog() -> rx.Component:
                     width="100%",
                     spacing="3",
                 ),
-                rx.text("Stock status tag", size="2", weight="medium"),
+                _label("Stock status tag"),
                 rx.select.root(
                     rx.select.trigger(placeholder="Stock tag", width="100%"),
                     rx.select.content(
@@ -98,7 +125,7 @@ def _form_dialog() -> rx.Component:
                     f"Auto uses Low ≤ {LOW_STOCK_THRESHOLD}, "
                     f"Overstock ≥ {OVERSTOCK_THRESHOLD}.",
                     size="1",
-                    color=rx.color("gray", 10),
+                    color=SECONDARY,
                 ),
                 rx.cond(
                     InventoryState.form_error != "",
@@ -116,15 +143,31 @@ def _form_dialog() -> rx.Component:
             ),
             rx.hstack(
                 rx.dialog.close(
-                    rx.button("Cancel", variant="soft", color_scheme="gray"),
+                    rx.button(
+                        "Cancel",
+                        variant="soft",
+                        style={"background": SURFACE_HIGH, "color": ON_SURFACE},
+                    ),
                 ),
-                rx.button("Save", on_click=InventoryState.save_form),
+                rx.button(
+                    "Save",
+                    on_click=InventoryState.save_form,
+                    style={
+                        "background": INVERSE_SURFACE,
+                        "color": PRIMARY_FIXED,
+                        "text_transform": "uppercase",
+                        "letter_spacing": "0.08em",
+                        "font_size": "0.7rem",
+                        "font_weight": "700",
+                    },
+                ),
                 spacing="3",
                 justify="end",
                 width="100%",
                 margin_top="3",
             ),
             max_width="28rem",
+            style={"background": SURFACE_LOWEST},
         ),
         open=InventoryState.form_open,
         on_open_change=lambda open: rx.cond(
@@ -139,15 +182,27 @@ def _item_row(item: dict) -> rx.Component:
     return rx.table.row(
         rx.table.cell(
             rx.vstack(
-                rx.text(item["name"], weight="bold"),
-                rx.text(item["category"], size="1", color=rx.color("accent", 11)),
-                rx.text(item["description"], size="1", color=rx.color("gray", 10)),
+                rx.text(
+                    item["name"],
+                    font_family=FONT_DISPLAY,
+                    font_weight="500",
+                    font_size="1.05rem",
+                ),
+                rx.text(
+                    item["category"],
+                    size="1",
+                    color=PRIMARY,
+                    font_weight="700",
+                    letter_spacing="0.06em",
+                    text_transform="uppercase",
+                ),
+                rx.text(item["description"], size="1", color=SECONDARY),
                 spacing="1",
                 align="start",
                 max_width="28rem",
             )
         ),
-        rx.table.cell(rx.text(item["price_label"])),
+        rx.table.cell(rx.text(item["price_label"], font_weight="600")),
         rx.table.cell(rx.text(item["stock_quantity"])),
         rx.table.cell(
             rx.vstack(
@@ -172,7 +227,7 @@ def _item_row(item: dict) -> rx.Component:
             rx.cond(
                 item["archived"],
                 rx.badge("Archived", color_scheme="gray", variant="outline"),
-                rx.badge("Active", color_scheme="green", variant="outline"),
+                rx.badge("Active", color_scheme="grass", variant="outline"),
             )
         ),
         rx.table.cell(
@@ -182,6 +237,7 @@ def _item_row(item: dict) -> rx.Component:
                     size="1",
                     variant="soft",
                     on_click=lambda: InventoryState.open_edit(item["id"]),
+                    style={"background": SURFACE_HIGH},
                 ),
                 rx.cond(
                     item["archived"],
@@ -231,18 +287,25 @@ def _live_sync_banner() -> rx.Component:
     return rx.hstack(
         rx.cond(
             AdminSyncState.live_update_flash,
-            rx.badge("Live update", color_scheme="green", variant="solid"),
-            rx.badge("Auto-sync", color_scheme="gray", variant="soft"),
+            rx.badge(
+                "Live update",
+                variant="solid",
+                style={"background": PRIMARY, "color": PRIMARY_FIXED},
+            ),
+            rx.badge(
+                "Auto-sync",
+                variant="soft",
+                style={"background": SURFACE_HIGH, "color": ON_SURFACE_VARIANT},
+            ),
         ),
-        rx.text(AdminSyncState.sync_note, size="2", color=rx.color("gray", 11)),
+        rx.text(AdminSyncState.sync_note, size="2", color=ON_SURFACE_VARIANT),
         rx.spacer(),
         rx.text(
             "Last sync ",
             AdminSyncState.last_synced_label,
             size="1",
-            color=rx.color("gray", 10),
+            color=SECONDARY,
         ),
-        # Poll every 3s: updates stock from User checkouts + order log.
         rx.moment(
             interval=3000,
             on_change=AdminSyncState.poll_admin_sync,
@@ -250,21 +313,27 @@ def _live_sync_banner() -> rx.Component:
         ),
         width="100%",
         align="center",
-        padding="0.75rem 1rem",
-        border_radius="10px",
-        background=rx.color("gray", 1),
-        border=f"1px solid {rx.color('gray', 5)}",
+        padding="0.85rem 1.15rem",
+        border_radius="0.75rem",
+        background=SURFACE_LOWEST,
+        box_shadow=SHADOW_SOFT,
+        border=f"1px solid {OUTLINE_VARIANT}55",
     )
 
 
 def _checkout_log() -> rx.Component:
     return rx.vstack(
         rx.hstack(
-            rx.heading("Checkout / order log", size="5"),
+            rx.heading(
+                "Checkout / order log",
+                font_family=FONT_DISPLAY,
+                font_size="1.5rem",
+                font_weight="500",
+            ),
             rx.badge(
                 AdminSyncState.order_count,
-                color_scheme="blue",
                 variant="soft",
+                style={"background": SURFACE_LOW, "color": PRIMARY},
             ),
             spacing="2",
             align="center",
@@ -273,7 +342,7 @@ def _checkout_log() -> rx.Component:
             "Incoming User checkouts appear here automatically. "
             "Stock in the table above updates from the same sync.",
             size="2",
-            color=rx.color("gray", 11),
+            color=ON_SURFACE_VARIANT,
         ),
         rx.cond(
             AdminSyncState.orders.length() == 0,
@@ -302,6 +371,11 @@ def _checkout_log() -> rx.Component:
                 ),
                 width="100%",
                 overflow_x="auto",
+                border_radius="0.75rem",
+                background=SURFACE_LOWEST,
+                box_shadow=SHADOW_SOFT,
+                border=f"1px solid {OUTLINE_VARIANT}40",
+                padding="0.5rem",
             ),
         ),
         spacing="3",
@@ -317,17 +391,44 @@ def admin_inventory_view() -> rx.Component:
             rx.vstack(
                 rx.hstack(
                     rx.vstack(
-                        rx.heading("Inventory management", size="7"),
+                        rx.text(
+                            "Atelier Desk",
+                            font_size="0.7rem",
+                            font_weight="700",
+                            letter_spacing="0.16em",
+                            text_transform="uppercase",
+                            color=PRIMARY,
+                        ),
+                        rx.heading(
+                            "Inventory management",
+                            font_family=FONT_DISPLAY,
+                            font_size=["2rem", "2.5rem"],
+                            font_weight="500",
+                            color=ON_SURFACE,
+                        ),
                         rx.text(
                             "Create, edit, archive, and tag stock. "
                             "Checkout deductions sync live into this dashboard.",
-                            color=rx.color("gray", 11),
+                            color=ON_SURFACE_VARIANT,
                         ),
                         align="start",
-                        spacing="1",
+                        spacing="2",
                     ),
                     rx.spacer(),
-                    rx.button("Add product", on_click=InventoryState.open_create),
+                    rx.button(
+                        "Add product",
+                        on_click=InventoryState.open_create,
+                        style={
+                            "background": INVERSE_SURFACE,
+                            "color": PRIMARY_FIXED,
+                            "text_transform": "uppercase",
+                            "letter_spacing": "0.1em",
+                            "font_size": "0.7rem",
+                            "font_weight": "700",
+                            "border_radius": "0.25rem",
+                            "height": "2.75rem",
+                        },
+                    ),
                     width="100%",
                     align="center",
                     wrap="wrap",
@@ -340,7 +441,7 @@ def admin_inventory_view() -> rx.Component:
                         "Storage: ",
                         InventoryState.backend_label,
                         size="1",
-                        color=rx.color("gray", 10),
+                        color=SECONDARY,
                     ),
                 ),
                 rx.cond(
@@ -371,6 +472,7 @@ def admin_inventory_view() -> rx.Component:
                         on_click=InventoryState.toggle_show_archived,
                         variant="soft",
                         size="2",
+                        style={"background": SURFACE_HIGH},
                     ),
                     rx.button(
                         "Refresh now",
@@ -386,7 +488,7 @@ def admin_inventory_view() -> rx.Component:
                 ),
                 rx.cond(
                     InventoryState.loading,
-                    rx.text("Loading inventory…"),
+                    rx.text("Loading inventory…", color=SECONDARY),
                     rx.box(
                         rx.table.root(
                             rx.table.header(
@@ -407,6 +509,11 @@ def admin_inventory_view() -> rx.Component:
                         ),
                         width="100%",
                         overflow_x="auto",
+                        border_radius="0.75rem",
+                        background=SURFACE_LOWEST,
+                        box_shadow=SHADOW_SOFT,
+                        border=f"1px solid {OUTLINE_VARIANT}40",
+                        padding="0.5rem",
                     ),
                 ),
                 rx.cond(
