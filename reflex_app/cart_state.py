@@ -21,9 +21,25 @@ class CartState(rx.State):
     cart_error: str = ""
     checking_out: bool = False
 
+    # Last successful checkout receipt (shown + downloadable).
+    receipt_visible: bool = False
+    receipt_id: str = ""
+    receipt_short_id: str = ""
+    receipt_when: str = ""
+    receipt_email: str = ""
+    receipt_total_label: str = ""
+    receipt_item_count: int = 0
+    receipt_lines: list[dict[str, Any]] = []
+    receipt_text: str = ""
+    receipt_filename: str = ""
+
     @rx.var
     def cart_count(self) -> int:
         return sum(int(line.get("quantity") or 0) for line in self.cart_lines)
+
+    @rx.var
+    def has_receipt(self) -> bool:
+        return self.receipt_visible and bool(self.receipt_text)
 
     @rx.var
     def cart_total(self) -> float:
@@ -255,19 +271,48 @@ class CartState(rx.State):
             lines=validated_lines,
             total=total,
         )
+        receipt = order_store.build_receipt(order)
 
         self.cart_lines = []
         self.last_order_id = order["id"]
         self.checkout_message = (
             f"Order confirmed. Total {format_php(total)}. "
-            f"Reference {order['id'][:8]}…"
+            f"Reference {receipt['short_id']}…"
         )
+        self.receipt_visible = True
+        self.receipt_id = str(receipt["id"])
+        self.receipt_short_id = str(receipt["short_id"])
+        self.receipt_when = str(receipt["created_label"])
+        self.receipt_email = str(receipt["user_email"])
+        self.receipt_total_label = str(receipt["total_label"])
+        self.receipt_item_count = int(receipt["item_count"])
+        self.receipt_lines = list(receipt["receipt_lines"])
+        self.receipt_text = str(receipt["receipt_text"])
+        self.receipt_filename = str(receipt["receipt_filename"])
         self.checking_out = False
 
         # Refresh storefront stock counts after purchase.
         from reflex_app.inventory_state import InventoryState
 
         return [
-            rx.toast.success(f"Checkout complete — {format_php(total)}"),
+            rx.toast.success(
+                f"Checkout complete — {format_php(total)}. Receipt ready to save."
+            ),
             InventoryState.load_storefront,
+            CartState.download_receipt,
         ]
+
+    @rx.event
+    def download_receipt(self):
+        if not self.receipt_text:
+            return rx.toast.warning("No receipt available to save yet.")
+        return rx.download(
+            data=self.receipt_text,
+            filename=self.receipt_filename or "opus-pearl-receipt.txt",
+            mime_type="text/plain;charset=utf-8",
+        )
+
+    @rx.event
+    def dismiss_receipt(self):
+        self.receipt_visible = False
+        self.checkout_message = ""

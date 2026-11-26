@@ -49,26 +49,59 @@ def create_order(
     return order
 
 
+def get_order(order_id: str) -> dict[str, Any] | None:
+    for order in _read():
+        if str(order.get("id") or "") == order_id:
+            return order
+    return None
+
+
+def _order_when_label(created: int) -> str:
+    if not created:
+        return "—"
+    # Storefront is PH-peso priced; stamp receipts in Asia/Manila (UTC+8).
+    try:
+        from zoneinfo import ZoneInfo
+
+        tz = ZoneInfo("Asia/Manila")
+    except Exception:  # noqa: BLE001
+        tz = timezone.utc
+    return (
+        datetime.fromtimestamp(created, tz=timezone.utc)
+        .astimezone(tz)
+        .strftime("%Y-%m-%d %H:%M:%S %Z")
+    )
+
+
 def _format_order(order: dict[str, Any]) -> dict[str, Any]:
     lines = order.get("lines") or []
     summary_parts: list[str] = []
     item_count = 0
+    receipt_lines: list[dict[str, Any]] = []
     for line in lines:
         qty = int(line.get("quantity") or 0)
+        price = float(line.get("price") or 0)
+        line_total = float(line.get("line_total") or round(price * qty, 2))
         item_count += qty
-        summary_parts.append(f"{qty}× {line.get('name', 'Item')}")
+        name = str(line.get("name") or "Item")
+        summary_parts.append(f"{qty}× {name}")
+        receipt_lines.append(
+            {
+                "name": name,
+                "quantity": qty,
+                "price": price,
+                "price_label": format_php(price),
+                "line_total": line_total,
+                "line_total_label": format_php(line_total),
+            }
+        )
     created = int(order.get("created_at") or 0)
-    when = (
-        datetime.fromtimestamp(created, tz=timezone.utc)
-        .astimezone()
-        .strftime("%Y-%m-%d %H:%M:%S")
-        if created
-        else "—"
-    )
+    when = _order_when_label(created)
     total = float(order.get("total") or 0)
+    order_id = str(order.get("id") or "")
     return {
-        "id": str(order.get("id") or ""),
-        "short_id": str(order.get("id") or "")[:8],
+        "id": order_id,
+        "short_id": order_id[:8],
         "user_email": str(order.get("user_email") or ""),
         "total": total,
         "total_label": format_php(total),
@@ -77,6 +110,53 @@ def _format_order(order: dict[str, Any]) -> dict[str, Any]:
         "item_count": item_count,
         "summary": ", ".join(summary_parts) if summary_parts else "—",
         "lines": lines,
+        "receipt_lines": receipt_lines,
+    }
+
+
+def build_receipt(order: dict[str, Any]) -> dict[str, Any]:
+    """Build a saveable plain-text receipt + structured fields for the UI."""
+    formatted = _format_order(order)
+    width = 52
+    rule = "─" * width
+    lines_out: list[str] = [
+        "OPUS & PEARL",
+        "Musical Instrument Store",
+        "STORE RECEIPT",
+        rule,
+        f"Order     {formatted['id']}",
+        f"Reference {formatted['short_id']}",
+        f"Date      {formatted['created_label']}",
+        f"Customer  {formatted['user_email'] or '—'}",
+        rule,
+        f"{'Item':<24}{'Qty':>5}{'Each':>11}{'Total':>12}",
+        rule,
+    ]
+    for line in formatted["receipt_lines"]:
+        name = str(line["name"])
+        if len(name) > 24:
+            name = name[:21] + "…"
+        lines_out.append(
+            f"{name:<24}{int(line['quantity']):>5}"
+            f"{format_php(line['price']):>11}{format_php(line['line_total']):>12}"
+        )
+    lines_out.extend(
+        [
+            rule,
+            f"{'TOTAL':<28}{formatted['total_label']:>24}",
+            f"{'UNITS':<28}{str(formatted['item_count']):>24}",
+            rule,
+            "Thank you for your purchase.",
+            "Keep this receipt for your records.",
+            "",
+        ]
+    )
+    text = "\n".join(lines_out)
+    filename = f"opus-pearl-receipt-{formatted['short_id'] or 'order'}.txt"
+    return {
+        **formatted,
+        "receipt_text": text,
+        "receipt_filename": filename,
     }
 
 

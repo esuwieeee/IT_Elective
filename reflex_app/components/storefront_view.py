@@ -472,6 +472,162 @@ def _cart_line(line: dict) -> rx.Component:
     )
 
 
+def _receipt_line(line: dict) -> rx.Component:
+    return rx.hstack(
+        rx.vstack(
+            rx.text(
+                line["name"],
+                font_size="0.85rem",
+                font_weight="500",
+                color=ON_SURFACE,
+            ),
+            rx.text(
+                "Qty ",
+                line["quantity"],
+                " · ",
+                line["price_label"],
+                " each",
+                font_size="0.7rem",
+                color=SECONDARY,
+            ),
+            align="start",
+            spacing="0",
+            flex="1",
+        ),
+        rx.text(
+            line["line_total_label"],
+            font_weight="700",
+            font_size="0.9rem",
+        ),
+        width="100%",
+        align="center",
+        spacing="2",
+        padding_y="0.4rem",
+        border_bottom=f"1px dashed {OUTLINE_VARIANT}66",
+    )
+
+
+def _receipt_panel() -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            rx.hstack(
+                rx.vstack(
+                    rx.text(
+                        "Store Receipt",
+                        font_size="0.65rem",
+                        font_weight="700",
+                        letter_spacing="0.16em",
+                        text_transform="uppercase",
+                        color=PRIMARY,
+                    ),
+                    rx.heading(
+                        "Opus & Pearl",
+                        font_family=FONT_DISPLAY,
+                        font_size="1.25rem",
+                        font_weight="500",
+                    ),
+                    spacing="1",
+                    align="start",
+                ),
+                rx.spacer(),
+                rx.badge(
+                    "#",
+                    CartState.receipt_short_id,
+                    variant="soft",
+                    style={"background": SURFACE_HIGH, "color": ON_SURFACE},
+                ),
+                width="100%",
+                align="start",
+            ),
+            rx.vstack(
+                rx.text(
+                    "Date · ",
+                    CartState.receipt_when,
+                    font_size="0.75rem",
+                    color=SECONDARY,
+                ),
+                rx.text(
+                    "Customer · ",
+                    CartState.receipt_email,
+                    font_size="0.75rem",
+                    color=SECONDARY,
+                ),
+                spacing="1",
+                align="start",
+                width="100%",
+            ),
+            rx.foreach(CartState.receipt_lines, _receipt_line),
+            rx.hstack(
+                rx.text(
+                    "Total · ",
+                    CartState.receipt_item_count,
+                    " qty",
+                    font_weight="600",
+                ),
+                rx.spacer(),
+                rx.text(
+                    CartState.receipt_total_label,
+                    font_family=FONT_DISPLAY,
+                    font_size="1.25rem",
+                    font_weight="600",
+                ),
+                width="100%",
+                align="center",
+                padding_top="0.5rem",
+            ),
+            rx.hstack(
+                rx.button(
+                    rx.hstack(
+                        rx.icon("download", size=16),
+                        rx.text("Save receipt"),
+                        spacing="2",
+                        align="center",
+                    ),
+                    on_click=CartState.download_receipt,
+                    flex="1",
+                    style={
+                        "background": INVERSE_SURFACE,
+                        "color": PRIMARY_FIXED,
+                        "text_transform": "uppercase",
+                        "letter_spacing": "0.08em",
+                        "font_size": "0.65rem",
+                        "font_weight": "700",
+                        "border_radius": "0.25rem",
+                        "height": "2.75rem",
+                    },
+                ),
+                rx.button(
+                    "Dismiss",
+                    on_click=CartState.dismiss_receipt,
+                    variant="soft",
+                    style={
+                        "background": SURFACE_HIGH,
+                        "color": ON_SURFACE,
+                        "border_radius": "0.25rem",
+                        "height": "2.75rem",
+                    },
+                ),
+                spacing="2",
+                width="100%",
+            ),
+            rx.text(
+                "Downloads as ",
+                CartState.receipt_filename,
+                font_size="0.7rem",
+                color=SECONDARY,
+            ),
+            spacing="3",
+            width="100%",
+            align="start",
+        ),
+        width="100%",
+        padding="1rem",
+        border_radius="0.5rem",
+        background=SURFACE_LOW,
+        border=f"1px solid {OUTLINE_VARIANT}66",
+    )
+
+
 def _cart_panel() -> rx.Component:
     return rx.box(
         rx.vstack(
@@ -528,6 +684,10 @@ def _cart_panel() -> rx.Component:
                     color_scheme="green",
                     width="100%",
                 ),
+            ),
+            rx.cond(
+                CartState.has_receipt,
+                _receipt_panel(),
             ),
             rx.cond(
                 CartState.cart_is_empty,
