@@ -210,13 +210,21 @@ def login_view() -> rx.Component:
                     align="start",
                 ),
                 rx.vstack(
-                    rx.text("Email", font_size="0.7rem", font_weight="700", letter_spacing="0.08em", text_transform="uppercase", color=SECONDARY),
+                    rx.text(
+                        "Username",
+                        font_size="0.7rem",
+                        font_weight="700",
+                        letter_spacing="0.08em",
+                        text_transform="uppercase",
+                        color=SECONDARY,
+                    ),
                     rx.input(
-                        placeholder="you@atelier.ph",
-                        value=AuthState.email,
-                        on_change=AuthState.set_email,
+                        placeholder="username",
+                        value=AuthState.username,
+                        on_change=AuthState.set_username,
                         width="100%",
                         size="3",
+                        auto_complete="username",
                         style={
                             "background": SURFACE_LOWEST,
                             "border_color": "#d0c5af",
@@ -237,6 +245,7 @@ def login_view() -> rx.Component:
                         on_change=AuthState.set_password,
                         width="100%",
                         size="3",
+                        auto_complete="current-password",
                         style={
                             "background": SURFACE_LOWEST,
                             "border_color": "#d0c5af",

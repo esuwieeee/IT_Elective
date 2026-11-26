@@ -1,4 +1,4 @@
-"""Dual login (Admin / User) with HMAC-signed session cookies."""
+"""Username/password login with HMAC-signed session cookies."""
 
 from __future__ import annotations
 
@@ -25,30 +25,38 @@ def _env_accounts() -> list[dict[str, str]]:
     """Accounts come only from environment variables — never hardcoded."""
     accounts: list[dict[str, str]] = []
     pairs = (
-        ("ADMIN_EMAIL", "ADMIN_PASSWORD", "ADMIN_NAME", "admin"),
-        ("USER_EMAIL", "USER_PASSWORD", "USER_NAME", "user"),
+        ("ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD", "ADMIN_NAME", "admin"),
+        ("USER_USERNAME", "USER_EMAIL", "USER_PASSWORD", "USER_NAME", "user"),
     )
-    for email_key, password_key, name_key, role in pairs:
-        email = os.environ.get(email_key, "").strip().lower()
+    for username_key, email_fallback_key, password_key, name_key, role in pairs:
+        username = os.environ.get(username_key, "").strip()
+        if not username:
+            # Back-compat: treat legacy EMAIL env as the login username.
+            username = os.environ.get(email_fallback_key, "").strip()
         password = os.environ.get(password_key, "")
-        if not email or not password:
+        if not username or not password:
             continue
         name = os.environ.get(name_key, "").strip() or role.title()
         accounts.append(
-            {"email": email, "password": password, "role": role, "name": name}
+            {
+                "username": username.lower(),
+                "password": password,
+                "role": role,
+                "name": name,
+            }
         )
     return accounts
 
 
-def _issue_session(email: str, role: str, name: str) -> str:
+def _issue_session(username: str, role: str, name: str) -> str:
     secret = _auth_secret()
     if not secret:
         raise RuntimeError("AUTH_SECRET is not configured")
     exp = int(time.time()) + _SESSION_MAX_AGE
     nonce = secrets.token_hex(8)
-    # Encode display name without pipe characters
     safe_name = name.replace("|", " ").strip() or role.title()
-    payload = f"{email}|{role}|{safe_name}|{exp}|{nonce}"
+    safe_user = username.replace("|", "").strip().lower()
+    payload = f"{safe_user}|{role}|{safe_name}|{exp}|{nonce}"
     sig = hmac.new(secret, payload.encode("utf-8"), hashlib.sha256).hexdigest()
     return f"{payload}|{sig}"
 
@@ -61,8 +69,8 @@ def _verify_session(token: str) -> dict[str, str] | None:
     parts = token.split("|")
     if len(parts) != 6:
         return None
-    email, role, name, exp_s, nonce, sig = parts
-    payload = f"{email}|{role}|{name}|{exp_s}|{nonce}"
+    username, role, name, exp_s, nonce, sig = parts
+    payload = f"{username}|{role}|{name}|{exp_s}|{nonce}"
     expected = hmac.new(secret, payload.encode("utf-8"), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, sig):
         return None
@@ -74,24 +82,23 @@ def _verify_session(token: str) -> dict[str, str] | None:
         return None
     if role not in ("admin", "user"):
         return None
-    if not email:
+    if not username:
         return None
-    return {"email": email, "role": role, "name": name}
+    return {"username": username, "role": role, "name": name}
 
 
-def _authenticate(email: str, password: str) -> dict[str, str] | None:
-    """Match email/password against env-configured accounts; role comes from the account."""
-    email_l = email.lower().strip()
+def _authenticate(username: str, password: str) -> dict[str, str] | None:
+    """Match username/password against env-configured accounts; role comes from the account."""
+    username_l = username.lower().strip()
     for account in _env_accounts():
-        if account["email"] != email_l:
+        if account["username"] != username_l:
             continue
-        # Hash first so compare_digest always gets equal-length digests
         left = hashlib.sha256(account["password"].encode("utf-8")).digest()
         right = hashlib.sha256(password.encode("utf-8")).digest()
         if not hmac.compare_digest(left, right):
             return None
         return {
-            "email": account["email"],
+            "username": account["username"],
             "role": account["role"],
             "name": account["name"],
         }
@@ -101,12 +108,12 @@ def _authenticate(email: str, password: str) -> dict[str, str] | None:
 class AuthState(rx.State):
     """Login form + HMAC-signed cookie session (role inferred from account)."""
 
-    email: str = ""
+    username: str = ""
     password: str = ""
     error: str = ""
     loading: bool = False
 
-    # Single signed cookie — role/email inside the payload are not trusted alone.
+    # Single signed cookie — role/username inside the payload are not trusted alone.
     auth_session: str = rx.Cookie(
         "",
         name="auth_session",
@@ -129,9 +136,9 @@ class AuthState(rx.State):
         return data["name"] if data else ""
 
     @rx.var
-    def auth_email(self) -> str:
+    def auth_username(self) -> str:
         data = _verify_session(self.auth_session)
-        return data["email"] if data else ""
+        return data["username"] if data else ""
 
     @rx.var
     def is_admin(self) -> bool:
@@ -144,8 +151,8 @@ class AuthState(rx.State):
         return bool(data and data["role"] == "user")
 
     @rx.event
-    def set_email(self, value: str):
-        self.email = value
+    def set_username(self, value: str):
+        self.username = value
         self.error = ""
 
     @rx.event
@@ -157,11 +164,11 @@ class AuthState(rx.State):
     def login(self):
         self.loading = True
         self.error = ""
-        email = self.email.strip()
+        username = self.username.strip()
         password = self.password
 
-        if not email or not password:
-            self.error = "Enter email and password."
+        if not username or not password:
+            self.error = "Enter username and password."
             self.loading = False
             return
 
@@ -172,21 +179,21 @@ class AuthState(rx.State):
 
         if not _env_accounts():
             self.error = (
-                "No login accounts configured. Set ADMIN_EMAIL/ADMIN_PASSWORD "
-                "and USER_EMAIL/USER_PASSWORD in the environment."
+                "No login accounts configured. Set ADMIN_USERNAME/ADMIN_PASSWORD "
+                "and USER_USERNAME/USER_PASSWORD in the environment."
             )
             self.loading = False
             return
 
-        account = _authenticate(email, password)
+        account = _authenticate(username, password)
         if not account:
-            self.error = "Invalid email or password."
+            self.error = "Invalid username or password."
             self.loading = False
             return
 
         try:
             self.auth_session = _issue_session(
-                account["email"], account["role"], account["name"]
+                account["username"], account["role"], account["name"]
             )
         except RuntimeError as error:
             self.error = str(error)
@@ -203,7 +210,7 @@ class AuthState(rx.State):
     @rx.event
     def logout(self):
         self.auth_session = ""
-        self.email = ""
+        self.username = ""
         self.password = ""
         self.error = ""
         return rx.redirect("/login")

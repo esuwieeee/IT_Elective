@@ -272,7 +272,7 @@ class CartState(rx.State):
                 return rx.toast.error(self.cart_error)
 
         order = order_store.create_order(
-            user_email=str(session.get("email") or ""),
+            user_email=str(session.get("username") or session.get("email") or ""),
             lines=validated_lines,
             total=total,
         )

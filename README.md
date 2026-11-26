@@ -62,8 +62,8 @@ Edit `.env` and set:
 
 - Supabase URL/key (optional until you want live instruments)
 - `AUTH_SECRET` — long random string used to sign sessions
-- `ADMIN_EMAIL` / `ADMIN_PASSWORD` — Admin account
-- `USER_EMAIL` / `USER_PASSWORD` — User account
+- `ADMIN_USERNAME` / `ADMIN_PASSWORD` — Admin account
+- `USER_USERNAME` / `USER_PASSWORD` — User (storefront) account
 
 `.env` is gitignored. Passwords are never stored in the repo.
 
@@ -75,7 +75,7 @@ uv run reflex run
 
 - App URL: [http://localhost:3847](http://localhost:3847)
 
-Open `/login`, choose **Admin** or **User**, and sign in with the accounts you put in `.env`.
+Open `/login` and sign in with **username** and **password** from `.env`. Role is inferred from the account.
 
 Useful flags:
 
@@ -107,6 +107,6 @@ uv run reflex compile --dry
 | Symptom | Fix |
 | --- | --- |
 | “Server auth is not configured” | Set `AUTH_SECRET` in `.env` and restart |
-| “No login accounts configured” | Set Admin/User email and password env vars |
+| “No login accounts configured” | Set Admin/User username and password env vars |
 | Amber “Demo data” on instruments | Supabase URL/key missing; instruments still use sample rows |
 | Port in use | Change ports in `rxconfig.py` or stop the other process |
