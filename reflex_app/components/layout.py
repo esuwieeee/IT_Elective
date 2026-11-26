@@ -7,6 +7,9 @@ import reflex as rx
 from reflex_app.auth import AuthState
 from reflex_app.cart_state import CartState
 from reflex_app.theme import (
+    ADMIN_ACCENT,
+    ADMIN_INK,
+    ADMIN_MUTED,
     FONT_BODY,
     FONT_DISPLAY,
     INVERSE_SURFACE,
@@ -88,23 +91,39 @@ def atelier_header(*, show_cart: bool = False) -> rx.Component:
             _brand_mark(),
             rx.spacer(),
             rx.hstack(
-                rx.badge(
-                    rx.cond(AuthState.is_admin, "Atelier Admin", "Store Guest"),
-                    variant="soft",
-                    style={
-                        "background": SURFACE_LOW,
-                        "color": ON_SURFACE_VARIANT,
-                        "text_transform": "uppercase",
-                        "letter_spacing": "0.08em",
-                        "font_size": "0.65rem",
-                        "font_weight": "700",
-                    },
+                rx.cond(
+                    AuthState.is_admin,
+                    rx.badge(
+                        "Atelier Admin",
+                        variant="solid",
+                        style={
+                            "background": ADMIN_ACCENT,
+                            "color": "#fff8e0",
+                            "text_transform": "uppercase",
+                            "letter_spacing": "0.08em",
+                            "font_size": "0.65rem",
+                            "font_weight": "700",
+                        },
+                    ),
+                    rx.badge(
+                        "Store Guest",
+                        variant="soft",
+                        style={
+                            "background": SURFACE_LOW,
+                            "color": ON_SURFACE_VARIANT,
+                            "text_transform": "uppercase",
+                            "letter_spacing": "0.08em",
+                            "font_size": "0.65rem",
+                            "font_weight": "700",
+                        },
+                    ),
                 ),
                 cart_btn,
                 rx.text(
                     AuthState.auth_name,
                     font_size="0.85rem",
-                    color=SECONDARY,
+                    color=rx.cond(AuthState.is_admin, ADMIN_INK, SECONDARY),
+                    font_weight=rx.cond(AuthState.is_admin, "600", "500"),
                     display=["none", "none", "block"],
                 ),
                 rx.button(
@@ -112,7 +131,10 @@ def atelier_header(*, show_cart: bool = False) -> rx.Component:
                     on_click=AuthState.logout,
                     variant="ghost",
                     size="2",
-                    style={"color": ON_SURFACE_VARIANT, "font_weight": "600"},
+                    style={
+                        "color": rx.cond(AuthState.is_admin, ADMIN_INK, ON_SURFACE_VARIANT),
+                        "font_weight": "700",
+                    },
                 ),
                 spacing="3",
                 align="center",

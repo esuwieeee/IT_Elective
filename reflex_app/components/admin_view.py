@@ -478,8 +478,8 @@ def admin_inventory_view() -> rx.Component:
                         rx.text(
                             "Storage: ",
                             InventoryState.backend_label,
-                            size="1",
-                            color=ADMIN_MUTED,
+                            size="2",
+                            color=ADMIN_INK,
                             font_weight="600",
                         ),
                     ),
