@@ -178,14 +178,15 @@ class InventoryState(rx.State):
                 updated = await store.update_item(self.editing_id, payload)
                 if not updated:
                     self.form_error = "Could not update item."
-                    return
+                    return rx.toast.error(self.form_error)
                 self.success = f"Updated “{name}”."
         except Exception as error:  # noqa: BLE001
             self.form_error = f"Save failed: {error}"
-            return
+            return rx.toast.error(self.form_error)
 
         self.form_open = False
         await self._reload(include_archived=True)
+        return rx.toast.success(self.success)
 
     async def _require_admin_session(self):
         auth = await self.get_state(AuthState)
@@ -201,6 +202,7 @@ class InventoryState(rx.State):
         await store.set_archived(item_id, True)
         self.success = "Item archived — hidden from the User storefront."
         await self._reload(include_archived=True)
+        return rx.toast.success(self.success)
 
     @rx.event
     async def restore_item(self, item_id: str):
@@ -209,6 +211,7 @@ class InventoryState(rx.State):
         await store.set_archived(item_id, False)
         self.success = "Item restored to the storefront."
         await self._reload(include_archived=True)
+        return rx.toast.success(self.success)
 
     @rx.event
     async def delete_item(self, item_id: str):
@@ -217,6 +220,7 @@ class InventoryState(rx.State):
         await store.delete_item(item_id)
         self.success = "Item permanently deleted."
         await self._reload(include_archived=True)
+        return rx.toast.success(self.success)
 
     @rx.event
     async def set_item_tag(self, item_id: str, tag: str):
@@ -227,3 +231,4 @@ class InventoryState(rx.State):
         await store.update_item(item_id, {"stock_tag": tag})
         self.success = "Stock tag updated."
         await self._reload(include_archived=True)
+        return rx.toast.success(self.success)

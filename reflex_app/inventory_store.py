@@ -224,6 +224,31 @@ async def set_archived(item_id: str, archived: bool) -> dict[str, Any] | None:
     return await update_item(item_id, {"archived": archived})
 
 
+async def get_item(item_id: str) -> dict[str, Any] | None:
+    if credentials_configured():
+        try:
+            return await _get_supabase(item_id)
+        except Exception:
+            pass
+    for item in _read_local():
+        if item["id"] == item_id:
+            return item
+    return None
+
+
+async def decrement_stock(item_id: str, quantity: int) -> dict[str, Any] | None:
+    """Reduce stock after a successful checkout. Returns updated item or None."""
+    if quantity <= 0:
+        return await get_item(item_id)
+    item = await get_item(item_id)
+    if item is None or item.get("archived"):
+        return None
+    available = int(item.get("stock_quantity") or 0)
+    if quantity > available:
+        return None
+    return await update_item(item_id, {"stock_quantity": available - quantity})
+
+
 async def delete_item(item_id: str) -> bool:
     """Hard-delete (admin cleanup). Prefer archive for storefront hiding."""
     if credentials_configured():

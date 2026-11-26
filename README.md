@@ -1,8 +1,14 @@
 # Reflex + Supabase (local)
 
-A pure-Python [Reflex](https://reflex.dev) web app with **Admin / User dual login** (HMAC-signed cookie session) and **Admin inventory CRUD** (create, edit, archive, stock tags) plus a **User storefront**.
+A pure-Python [Reflex](https://reflex.dev) web app with:
 
-Inventory is stored in `data/inventory.json` locally by default. Optional Supabase table: [`supabase/inventory.sql`](supabase/inventory.sql).
+- **Admin / User dual login** (HMAC-signed sessions)
+- **Admin inventory CRUD** (create, edit, archive, stock tags)
+- **User storefront, cart, and checkout** (stock validation + order confirmation)
+
+Architecture: UI in `reflex_app/components/`, business logic in `*_state.py` / `*_store.py`.
+
+Inventory defaults to `data/inventory.json`. Orders go to `data/orders.json`. Optional Supabase: [`supabase/inventory.sql`](supabase/inventory.sql).
 
 ## Prerequisites
 

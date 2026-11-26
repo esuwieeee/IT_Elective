@@ -1,0 +1,223 @@
+"""User shopping cart and checkout business logic (rx.State)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import reflex as rx
+
+from reflex_app.auth import AuthState
+from reflex_app import inventory_store as inventory
+from reflex_app import order_store
+
+
+class CartState(rx.State):
+    """Cart lines live in session state; checkout writes an order and lowers stock."""
+
+    cart_lines: list[dict[str, Any]] = []
+    checkout_message: str = ""
+    last_order_id: str = ""
+    cart_error: str = ""
+    checking_out: bool = False
+
+    @rx.var
+    def cart_count(self) -> int:
+        return sum(int(line.get("quantity") or 0) for line in self.cart_lines)
+
+    @rx.var
+    def cart_total(self) -> float:
+        total = 0.0
+        for line in self.cart_lines:
+            total += float(line.get("price") or 0) * int(line.get("quantity") or 0)
+        return round(total, 2)
+
+    @rx.var
+    def cart_is_empty(self) -> bool:
+        return len(self.cart_lines) == 0
+
+    def _line_index(self, item_id: str) -> int:
+        for index, line in enumerate(self.cart_lines):
+            if line.get("item_id") == item_id:
+                return index
+        return -1
+
+    def _sync_line_totals(self) -> None:
+        updated: list[dict[str, Any]] = []
+        for line in self.cart_lines:
+            qty = int(line.get("quantity") or 0)
+            price = float(line.get("price") or 0)
+            updated.append(
+                {
+                    **line,
+                    "quantity": qty,
+                    "price": price,
+                    "line_total": round(price * qty, 2),
+                }
+            )
+        self.cart_lines = updated
+
+    @rx.event
+    async def add_to_cart(self, item_id: str):
+        auth = await self.get_state(AuthState)
+        session = auth.verified_session()
+        if not session or session.get("role") != "user":
+            return rx.redirect("/login")
+
+        self.cart_error = ""
+        self.checkout_message = ""
+        item = await inventory.get_item(item_id)
+        if item is None or item.get("archived"):
+            self.cart_error = "That product is no longer available."
+            return rx.toast.error(self.cart_error)
+
+        stock = int(item.get("stock_quantity") or 0)
+        if stock <= 0:
+            self.cart_error = f"“{item['name']}” is out of stock."
+            return rx.toast.error(self.cart_error)
+
+        index = self._line_index(item_id)
+        lines = [dict(line) for line in self.cart_lines]
+        if index >= 0:
+            new_qty = int(lines[index]["quantity"]) + 1
+            if new_qty > stock:
+                self.cart_error = (
+                    f"Only {stock} in stock for “{item['name']}”. "
+                    "You already have the maximum in your cart."
+                )
+                return rx.toast.warning(self.cart_error)
+            lines[index]["quantity"] = new_qty
+            lines[index]["max_stock"] = stock
+            lines[index]["price"] = float(item["price"])
+            lines[index]["name"] = item["name"]
+        else:
+            lines.append(
+                {
+                    "item_id": item_id,
+                    "name": item["name"],
+                    "price": float(item["price"]),
+                    "quantity": 1,
+                    "max_stock": stock,
+                    "line_total": float(item["price"]),
+                }
+            )
+        self.cart_lines = lines
+        self._sync_line_totals()
+        return rx.toast.success(f"Added “{item['name']}” to cart")
+
+    @rx.event
+    async def increment(self, item_id: str):
+        return await self.add_to_cart(item_id)
+
+    @rx.event
+    async def decrement(self, item_id: str):
+        auth = await self.get_state(AuthState)
+        session = auth.verified_session()
+        if not session or session.get("role") != "user":
+            return rx.redirect("/login")
+
+        index = self._line_index(item_id)
+        if index < 0:
+            return
+        lines = [dict(line) for line in self.cart_lines]
+        qty = int(lines[index]["quantity"]) - 1
+        if qty <= 0:
+            lines.pop(index)
+        else:
+            lines[index]["quantity"] = qty
+        self.cart_lines = lines
+        self._sync_line_totals()
+        self.cart_error = ""
+
+    @rx.event
+    async def remove_from_cart(self, item_id: str):
+        auth = await self.get_state(AuthState)
+        session = auth.verified_session()
+        if not session or session.get("role") != "user":
+            return rx.redirect("/login")
+
+        self.cart_lines = [line for line in self.cart_lines if line.get("item_id") != item_id]
+        self._sync_line_totals()
+        self.cart_error = ""
+        return rx.toast.info("Removed from cart")
+
+    @rx.event
+    def clear_cart(self):
+        self.cart_lines = []
+        self.cart_error = ""
+
+    @rx.event
+    async def checkout(self):
+        auth = await self.get_state(AuthState)
+        session = auth.verified_session()
+        if not session or session.get("role") != "user":
+            return rx.redirect("/login")
+
+        if not self.cart_lines:
+            self.cart_error = "Your cart is empty."
+            return rx.toast.warning(self.cart_error)
+
+        self.checking_out = True
+        self.cart_error = ""
+        self.checkout_message = ""
+
+        # Re-validate stock against live inventory before finalizing.
+        validated_lines: list[dict[str, Any]] = []
+        for line in self.cart_lines:
+            item_id = str(line["item_id"])
+            qty = int(line["quantity"])
+            item = await inventory.get_item(item_id)
+            if item is None or item.get("archived"):
+                self.checking_out = False
+                self.cart_error = f"“{line.get('name')}” is no longer available."
+                return rx.toast.error(self.cart_error)
+            stock = int(item.get("stock_quantity") or 0)
+            if qty > stock:
+                self.checking_out = False
+                self.cart_error = (
+                    f"Not enough stock for “{item['name']}” "
+                    f"(requested {qty}, available {stock})."
+                )
+                return rx.toast.error(self.cart_error)
+            validated_lines.append(
+                {
+                    "item_id": item_id,
+                    "name": item["name"],
+                    "price": float(item["price"]),
+                    "quantity": qty,
+                    "line_total": round(float(item["price"]) * qty, 2),
+                }
+            )
+
+        total = round(sum(line["line_total"] for line in validated_lines), 2)
+
+        # Decrement stock for each line, then record the order.
+        for line in validated_lines:
+            updated = await inventory.decrement_stock(line["item_id"], line["quantity"])
+            if updated is None:
+                self.checking_out = False
+                self.cart_error = (
+                    f"Checkout failed while updating stock for “{line['name']}”."
+                )
+                return rx.toast.error(self.cart_error)
+
+        order = order_store.create_order(
+            user_email=str(session.get("email") or ""),
+            lines=validated_lines,
+            total=total,
+        )
+
+        self.cart_lines = []
+        self.last_order_id = order["id"]
+        self.checkout_message = (
+            f"Order confirmed. Total ${total:.2f}. "
+            f"Reference {order['id'][:8]}…"
+        )
+        self.checking_out = False
+
+        # Refresh storefront stock counts after purchase.
+        from reflex_app.inventory_state import InventoryState
+
+        return [
+            rx.toast.success(f"Checkout complete — ${total:.2f}"),
+            InventoryState.load_storefront,
+        ]
