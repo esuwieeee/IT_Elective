@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from reflex_app.currency import format_php
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 ORDERS_FILE = DATA_DIR / "orders.json"
 
@@ -63,11 +65,13 @@ def _format_order(order: dict[str, Any]) -> dict[str, Any]:
         if created
         else "—"
     )
+    total = float(order.get("total") or 0)
     return {
         "id": str(order.get("id") or ""),
         "short_id": str(order.get("id") or "")[:8],
         "user_email": str(order.get("user_email") or ""),
-        "total": float(order.get("total") or 0),
+        "total": total,
+        "total_label": format_php(total),
         "created_at": created,
         "created_label": when,
         "item_count": item_count,

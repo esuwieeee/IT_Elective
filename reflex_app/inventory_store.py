@@ -10,6 +10,7 @@ from typing import Any
 
 from postgrest import APIError
 
+from reflex_app.currency import format_php
 from reflex_app.supabase_client import credentials_configured, get_supabase
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -49,7 +50,7 @@ def _seed_items() -> list[dict[str, Any]]:
             "id": str(uuid.uuid4()),
             "name": "Acoustic Guitar",
             "category": "Strings — beginner acoustic",
-            "price": 129.99,
+            "price": 7499.00,
             "stock_quantity": 3,
             "stock_tag": "auto",
             "archived": False,
@@ -60,7 +61,7 @@ def _seed_items() -> list[dict[str, Any]]:
             "id": str(uuid.uuid4()),
             "name": "Drum Sticks (pair)",
             "category": "Percussion — maple 5A",
-            "price": 12.5,
+            "price": 450.00,
             "stock_quantity": 120,
             "stock_tag": "auto",
             "archived": False,
@@ -71,7 +72,7 @@ def _seed_items() -> list[dict[str, Any]]:
             "id": str(uuid.uuid4()),
             "name": "USB Audio Interface",
             "category": "Recording — 2-in/2-out",
-            "price": 89.0,
+            "price": 5499.00,
             "stock_quantity": 18,
             "stock_tag": "normal",
             "archived": False,
@@ -95,6 +96,7 @@ def _normalize(row: dict[str, Any]) -> dict[str, Any]:
     }
     item["effective_tag"] = effective_stock_tag(item)
     item["tag_label"] = stock_tag_label(item["effective_tag"])
+    item["price_label"] = format_php(item["price"])
     return item
 
 

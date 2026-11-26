@@ -22,7 +22,7 @@ def _product_card(item: dict) -> rx.Component:
             ),
             rx.text(item["category"], size="2", color=rx.color("gray", 11)),
             rx.hstack(
-                rx.text(f'${item["price"]}', weight="bold", size="5"),
+                rx.text(item["price_label"], weight="bold", size="5"),
                 rx.spacer(),
                 rx.text(f'{item["stock_quantity"]} in stock', size="2"),
                 width="100%",
@@ -52,7 +52,8 @@ def _cart_line(line: dict) -> rx.Component:
         rx.vstack(
             rx.text(line["name"], weight="medium"),
             rx.text(
-                f'${line["price"]} each',
+                line["price_label"],
+                " each",
                 size="1",
                 color=rx.color("gray", 10),
             ),
@@ -77,7 +78,7 @@ def _cart_line(line: dict) -> rx.Component:
             spacing="2",
             align="center",
         ),
-        rx.text(f'${line["line_total"]}', weight="bold", min_width="4.5rem"),
+        rx.text(line["line_total_label"], weight="bold", min_width="5.5rem"),
         rx.icon_button(
             rx.icon("trash-2"),
             size="1",
@@ -138,8 +139,7 @@ def _cart_panel() -> rx.Component:
                         rx.text("Total", weight="bold", size="4"),
                         rx.spacer(),
                         rx.text(
-                            "$",
-                            CartState.cart_total,
+                            CartState.cart_total_label,
                             weight="bold",
                             size="5",
                         ),
@@ -190,15 +190,17 @@ def user_storefront_view() -> rx.Component:
                     width="100%",
                 ),
             ),
-            rx.grid(
+            rx.flex(
                 rx.box(
                     rx.cond(
                         InventoryState.loading,
                         rx.text("Loading store…"),
                         rx.grid(
                             rx.foreach(InventoryState.items, _product_card),
-                            columns=rx.breakpoints(initial="1", sm="2"),
-                            spacing="3",
+                            columns=rx.breakpoints(
+                                initial="1", sm="2", lg="3", xl="4"
+                            ),
+                            spacing="4",
                             width="100%",
                         ),
                     ),
@@ -216,10 +218,16 @@ def user_storefront_view() -> rx.Component:
                             ),
                         ),
                     ),
+                    flex="1",
                     width="100%",
+                    min_width="0",
                 ),
-                _cart_panel(),
-                columns=rx.breakpoints(initial="1", md="2"),
+                rx.box(
+                    _cart_panel(),
+                    width={"initial": "100%", "md": "22rem", "lg": "24rem"},
+                    flex_shrink="0",
+                ),
+                direction={"initial": "column", "md": "row"},
                 spacing="5",
                 width="100%",
                 align="start",

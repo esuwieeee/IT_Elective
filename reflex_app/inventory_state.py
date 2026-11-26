@@ -5,17 +5,12 @@ from __future__ import annotations
 import reflex as rx
 
 from reflex_app.auth import AuthState
+from reflex_app.currency import parse_money
 from reflex_app import inventory_store as store
 
 
 def _parse_price(value: str) -> float | None:
-    try:
-        price = float(value.strip().replace("$", ""))
-    except ValueError:
-        return None
-    if price < 0:
-        return None
-    return price
+    return parse_money(value)
 
 
 def _parse_qty(value: str) -> int | None:
@@ -156,7 +151,7 @@ class InventoryState(rx.State):
             self.form_error = "Category / description is required."
             return
         if price is None:
-            self.form_error = "Enter a valid price (0 or greater)."
+            self.form_error = "Enter a valid PHP price (0 or greater)."
             return
         if qty is None:
             self.form_error = "Enter a valid stock quantity (0 or greater)."

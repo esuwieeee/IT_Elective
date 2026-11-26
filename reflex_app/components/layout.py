@@ -8,9 +8,11 @@ from reflex_app.auth import AuthState
 
 
 def app_shell(*children: rx.Component, title: str, wide: bool = False) -> rx.Component:
+    # Full-bleed content: use the whole viewport width (no centered narrow column).
+    _ = wide  # kept for call-site compatibility
     return rx.box(
         rx.color_mode.button(position="top-right"),
-        rx.container(
+        rx.box(
             rx.hstack(
                 rx.heading(title, size="6"),
                 rx.spacer(),
@@ -38,9 +40,12 @@ def app_shell(*children: rx.Component, title: str, wide: bool = False) -> rx.Com
                 margin_bottom="6",
             ),
             *children,
-            max_width="72rem" if wide else "48rem",
+            width="100%",
+            max_width="100%",
+            padding_x={"initial": "1rem", "md": "1.5rem", "lg": "2rem"},
             padding_bottom="4rem",
         ),
+        width="100%",
         min_height="100vh",
         background=(
             f"linear-gradient(165deg, {rx.color('gray', 2)} 0%, "

@@ -47,7 +47,7 @@ def _form_dialog() -> rx.Component:
                         rx.input(
                             value=InventoryState.form_price,
                             on_change=InventoryState.set_form_price,
-                            placeholder="0.00",
+                            placeholder="₱0.00",
                             width="100%",
                         ),
                         width="50%",
@@ -131,7 +131,7 @@ def _item_row(item: dict) -> rx.Component:
                 align="start",
             )
         ),
-        rx.table.cell(rx.text(f'${item["price"]}')),
+        rx.table.cell(rx.text(item["price_label"])),
         rx.table.cell(rx.text(item["stock_quantity"])),
         rx.table.cell(
             rx.vstack(
@@ -205,7 +205,7 @@ def _order_row(order: dict) -> rx.Component:
         rx.table.cell(rx.text(order["created_label"], size="2")),
         rx.table.cell(rx.text(order["user_email"], size="2")),
         rx.table.cell(rx.text(order["summary"], size="2")),
-        rx.table.cell(rx.text("$", order["total"], weight="bold")),
+        rx.table.cell(rx.text(order["total_label"], weight="bold")),
         rx.table.cell(rx.badge(order["item_count"], variant="soft")),
         align="center",
     )

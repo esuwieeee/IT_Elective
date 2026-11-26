@@ -7,6 +7,7 @@ from typing import Any
 import reflex as rx
 
 from reflex_app.auth import AuthState
+from reflex_app.currency import format_php
 from reflex_app import inventory_store as inventory
 from reflex_app import order_store
 
@@ -32,6 +33,13 @@ class CartState(rx.State):
         return round(total, 2)
 
     @rx.var
+    def cart_total_label(self) -> str:
+        total = 0.0
+        for line in self.cart_lines:
+            total += float(line.get("price") or 0) * int(line.get("quantity") or 0)
+        return format_php(round(total, 2))
+
+    @rx.var
     def cart_is_empty(self) -> bool:
         return len(self.cart_lines) == 0
 
@@ -46,12 +54,15 @@ class CartState(rx.State):
         for line in self.cart_lines:
             qty = int(line.get("quantity") or 0)
             price = float(line.get("price") or 0)
+            line_total = round(price * qty, 2)
             updated.append(
                 {
                     **line,
                     "quantity": qty,
                     "price": price,
-                    "line_total": round(price * qty, 2),
+                    "price_label": format_php(price),
+                    "line_total": line_total,
+                    "line_total_label": format_php(line_total),
                 }
             )
         self.cart_lines = updated
@@ -90,14 +101,17 @@ class CartState(rx.State):
             lines[index]["price"] = float(item["price"])
             lines[index]["name"] = item["name"]
         else:
+            price = float(item["price"])
             lines.append(
                 {
                     "item_id": item_id,
                     "name": item["name"],
-                    "price": float(item["price"]),
+                    "price": price,
+                    "price_label": format_php(price),
                     "quantity": 1,
                     "max_stock": stock,
-                    "line_total": float(item["price"]),
+                    "line_total": price,
+                    "line_total_label": format_php(price),
                 }
             )
         self.cart_lines = lines
@@ -210,7 +224,7 @@ class CartState(rx.State):
         self.cart_lines = []
         self.last_order_id = order["id"]
         self.checkout_message = (
-            f"Order confirmed. Total ${total:.2f}. "
+            f"Order confirmed. Total {format_php(total)}. "
             f"Reference {order['id'][:8]}…"
         )
         self.checking_out = False
@@ -219,6 +233,6 @@ class CartState(rx.State):
         from reflex_app.inventory_state import InventoryState
 
         return [
-            rx.toast.success(f"Checkout complete — ${total:.2f}"),
+            rx.toast.success(f"Checkout complete — {format_php(total)}"),
             InventoryState.load_storefront,
         ]
