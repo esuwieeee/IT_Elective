@@ -296,6 +296,47 @@ def _product_card(item: dict) -> rx.Component:
                 align="center",
             ),
             rx.hstack(
+                rx.text(
+                    "Qty",
+                    font_size="0.7rem",
+                    font_weight="700",
+                    letter_spacing="0.08em",
+                    text_transform="uppercase",
+                    color=SECONDARY,
+                ),
+                rx.icon_button(
+                    rx.icon("minus", size=14),
+                    size="1",
+                    variant="soft",
+                    on_click=lambda: InventoryState.bump_order_qty(item["id"], -1),
+                    style={"background": SURFACE_HIGH, "color": ON_SURFACE},
+                ),
+                rx.center(
+                    rx.text(
+                        item["order_qty"],
+                        font_size="0.9rem",
+                        font_weight="700",
+                        color=ON_SURFACE,
+                    ),
+                    min_width="2rem",
+                    height="2rem",
+                    border_radius="0.25rem",
+                    background=SURFACE_LOW,
+                    border=f"1px solid {OUTLINE_VARIANT}55",
+                ),
+                rx.icon_button(
+                    rx.icon("plus", size=14),
+                    size="1",
+                    variant="soft",
+                    on_click=lambda: InventoryState.bump_order_qty(item["id"], 1),
+                    style={"background": SURFACE_HIGH, "color": ON_SURFACE},
+                ),
+                rx.spacer(),
+                spacing="2",
+                align="center",
+                width="100%",
+            ),
+            rx.hstack(
                 rx.button(
                     rx.hstack(
                         rx.icon("shield-check", size=16),
@@ -303,7 +344,7 @@ def _product_card(item: dict) -> rx.Component:
                         spacing="2",
                         align="center",
                     ),
-                    on_click=lambda: CartState.add_to_cart(item["id"]),
+                    on_click=lambda: CartState.add_selected_qty(item["id"]),
                     flex="1",
                     style={
                         "background": INVERSE_SURFACE,
@@ -318,7 +359,7 @@ def _product_card(item: dict) -> rx.Component:
                 ),
                 rx.icon_button(
                     rx.icon("shopping_cart", size=18),
-                    on_click=lambda: CartState.add_to_cart(item["id"]),
+                    on_click=lambda: CartState.add_selected_qty(item["id"]),
                     variant="soft",
                     style={
                         "background": SURFACE_HIGH,
@@ -367,27 +408,47 @@ def _cart_line(line: dict) -> rx.Component:
             spacing="1",
             flex="1",
         ),
-        rx.hstack(
-            rx.icon_button(
-                rx.icon("minus", size=14),
-                size="1",
-                variant="soft",
-                on_click=lambda: CartState.decrement(line["item_id"]),
-                style={"background": SURFACE_HIGH},
+        rx.vstack(
+            rx.text(
+                "Qty",
+                font_size="0.65rem",
+                font_weight="700",
+                letter_spacing="0.08em",
+                text_transform="uppercase",
+                color=SECONDARY,
             ),
-            rx.badge(
-                line["quantity"],
-                variant="soft",
-                style={"background": SURFACE_LOW, "color": ON_SURFACE},
+            rx.hstack(
+                rx.icon_button(
+                    rx.icon("minus", size=14),
+                    size="1",
+                    variant="soft",
+                    on_click=lambda: CartState.decrement(line["item_id"]),
+                    style={"background": SURFACE_HIGH},
+                ),
+                rx.center(
+                    rx.text(
+                        line["quantity"],
+                        font_size="0.9rem",
+                        font_weight="700",
+                        color=ON_SURFACE,
+                    ),
+                    min_width="2rem",
+                    height="2rem",
+                    border_radius="0.25rem",
+                    background=SURFACE_LOW,
+                    border=f"1px solid {OUTLINE_VARIANT}55",
+                ),
+                rx.icon_button(
+                    rx.icon("plus", size=14),
+                    size="1",
+                    variant="soft",
+                    on_click=lambda: CartState.increment(line["item_id"]),
+                    style={"background": SURFACE_HIGH},
+                ),
+                spacing="2",
+                align="center",
             ),
-            rx.icon_button(
-                rx.icon("plus", size=14),
-                size="1",
-                variant="soft",
-                on_click=lambda: CartState.increment(line["item_id"]),
-                style={"background": SURFACE_HIGH},
-            ),
-            spacing="2",
+            spacing="1",
             align="center",
         ),
         rx.text(
@@ -498,11 +559,34 @@ def _cart_panel() -> rx.Component:
                         align="center",
                         padding_top="1rem",
                     ),
+                    rx.hstack(
+                        rx.text(
+                            "Qty ",
+                            CartState.cart_count,
+                            font_size="0.8rem",
+                            font_weight="600",
+                            color=SECONDARY,
+                        ),
+                        rx.spacer(),
+                        rx.text(
+                            CartState.cart_total_label,
+                            font_family=FONT_DISPLAY,
+                            font_size="0.95rem",
+                            font_weight="600",
+                        ),
+                        width="100%",
+                        align="center",
+                        padding_bottom="0.35rem",
+                    ),
                     rx.button(
                         rx.cond(
                             CartState.checking_out,
                             "Sealing reservation…",
-                            "Complete store checkout",
+                            rx.fragment(
+                                "Complete store checkout · ",
+                                CartState.cart_count,
+                                " qty",
+                            ),
                         ),
                         on_click=CartState.checkout,
                         loading=CartState.checking_out,

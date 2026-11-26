@@ -94,7 +94,23 @@ class InventoryState(rx.State):
             items, backend = await store.list_items(include_archived=include_archived)
             if include_archived and not self.show_archived:
                 items = [i for i in items if not i["archived"]]
-            self.items = items
+            # Preserve in-progress order quantities across storefront refreshes.
+            prior_qty = {
+                str(item.get("id")): int(item.get("order_qty") or 1)
+                for item in self.items
+                if item.get("id")
+            }
+            enriched: list[dict] = []
+            for item in items:
+                item_id = str(item.get("id") or "")
+                stock = int(item.get("stock_quantity") or 0)
+                qty = prior_qty.get(item_id, 1)
+                if stock > 0:
+                    qty = max(1, min(qty, stock))
+                else:
+                    qty = 1
+                enriched.append({**item, "order_qty": qty})
+            self.items = enriched
             self.backend_label = backend
         except Exception as error:  # noqa: BLE001
             self.error = f"Could not load inventory: {error}"
@@ -113,6 +129,31 @@ class InventoryState(rx.State):
     @rx.event
     def set_search_query(self, value: str):
         self.search_query = value
+
+    @rx.event
+    def bump_order_qty(self, item_id: str, delta: int):
+        """Adjust the quantity a User will add to cart for one product card."""
+        updated: list[dict] = []
+        for item in self.items:
+            if item.get("id") != item_id:
+                updated.append(item)
+                continue
+            stock = int(item.get("stock_quantity") or 0)
+            current = int(item.get("order_qty") or 1)
+            ceiling = max(1, stock) if stock > 0 else 1
+            new_qty = max(1, min(ceiling, current + int(delta)))
+            updated.append({**item, "order_qty": new_qty})
+        self.items = updated
+
+    @rx.event
+    def reset_order_qty(self, item_id: str):
+        updated: list[dict] = []
+        for item in self.items:
+            if item.get("id") == item_id:
+                updated.append({**item, "order_qty": 1})
+            else:
+                updated.append(item)
+        self.items = updated
 
     @rx.event
     def open_create(self):

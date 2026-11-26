@@ -68,7 +68,7 @@ class CartState(rx.State):
         self.cart_lines = updated
 
     @rx.event
-    async def add_to_cart(self, item_id: str):
+    async def add_to_cart(self, item_id: str, quantity: int = 1):
         auth = await self.get_state(AuthState)
         session = auth.verified_session()
         if not session or session.get("role") != "user":
@@ -86,10 +86,17 @@ class CartState(rx.State):
             self.cart_error = f"“{item['name']}” is out of stock."
             return rx.toast.error(self.cart_error)
 
+        try:
+            add_qty = int(quantity)
+        except (TypeError, ValueError):
+            add_qty = 1
+        if add_qty < 1:
+            add_qty = 1
+
         index = self._line_index(item_id)
         lines = [dict(line) for line in self.cart_lines]
         if index >= 0:
-            new_qty = int(lines[index]["quantity"]) + 1
+            new_qty = int(lines[index]["quantity"]) + add_qty
             if new_qty > stock:
                 self.cart_error = (
                     f"Only {stock} in stock for “{item['name']}”. "
@@ -101,6 +108,11 @@ class CartState(rx.State):
             lines[index]["price"] = float(item["price"])
             lines[index]["name"] = item["name"]
         else:
+            if add_qty > stock:
+                self.cart_error = (
+                    f"Only {stock} in stock for “{item['name']}”."
+                )
+                return rx.toast.warning(self.cart_error)
             price = float(item["price"])
             lines.append(
                 {
@@ -108,19 +120,40 @@ class CartState(rx.State):
                     "name": item["name"],
                     "price": price,
                     "price_label": format_php(price),
-                    "quantity": 1,
+                    "quantity": add_qty,
                     "max_stock": stock,
-                    "line_total": price,
-                    "line_total_label": format_php(price),
+                    "line_total": round(price * add_qty, 2),
+                    "line_total_label": format_php(round(price * add_qty, 2)),
                 }
             )
         self.cart_lines = lines
         self._sync_line_totals()
-        return rx.toast.success(f"Added “{item['name']}” to cart")
+        unit_label = "unit" if add_qty == 1 else "units"
+        return rx.toast.success(
+            f"Added {add_qty} {unit_label} of “{item['name']}” to cart"
+        )
+
+    @rx.event
+    async def add_selected_qty(self, item_id: str):
+        """Add the quantity chosen on the product card to the cart."""
+        from reflex_app.inventory_state import InventoryState
+
+        inv = await self.get_state(InventoryState)
+        qty = 1
+        for item in inv.items:
+            if item.get("id") == item_id:
+                try:
+                    qty = int(item.get("order_qty") or 1)
+                except (TypeError, ValueError):
+                    qty = 1
+                break
+        result = await self.add_to_cart(item_id, qty)
+        await inv.reset_order_qty(item_id)
+        return result
 
     @rx.event
     async def increment(self, item_id: str):
-        return await self.add_to_cart(item_id)
+        return await self.add_to_cart(item_id, 1)
 
     @rx.event
     async def decrement(self, item_id: str):
