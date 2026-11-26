@@ -146,13 +146,21 @@ _CATEGORY_FALLBACK: dict[str, str] = {
 }
 
 
+_ASSET_VERSION = "v3"  # bump when replacing photos so browsers reload
+
+
 def image_url_for(name: str, category: str = "", description: str = "") -> str:
-    """Return a local photo path that matches the instrument name/category."""
-    hay = f"{name} {description}".lower()
+    """Return a local photo path that matches the instrument name/category.
+
+    Matching uses the product name only so description text does not steal
+    the wrong category photo (e.g. “delay” inside a non-pedal blurb).
+    """
+    hay = name.lower()
     for keyword, url in _RULES:
         if keyword in hay:
-            return url
-    return _CATEGORY_FALLBACK.get(category, _FALLBACK)
+            return f"{url}?{_ASSET_VERSION}"
+    fallback = _CATEGORY_FALLBACK.get(category, _FALLBACK)
+    return f"{fallback}?{_ASSET_VERSION}"
 
 
 def with_image(item: dict[str, Any]) -> dict[str, Any]:
