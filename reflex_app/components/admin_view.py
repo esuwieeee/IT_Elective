@@ -713,7 +713,14 @@ def _analytics_charts() -> rx.Component:
                 text_anchor="end",
             ),
             rx.recharts.y_axis(width=28),
-            rx.recharts.bar(data_key="units", fill=ADMIN_ACCENT, radius=4),
+            rx.recharts.bar(
+                rx.foreach(
+                    AdminSyncState.units_by_dept,
+                    lambda row: rx.recharts.cell(fill=row["fill"]),
+                ),
+                data_key="units",
+                radius=4,
+            ),
             data=AdminSyncState.units_by_dept,
             width="100%",
             height="100%",
@@ -723,6 +730,10 @@ def _analytics_charts() -> rx.Component:
     stock_pie = _chart_frame(
         rx.recharts.pie_chart(
             rx.recharts.pie(
+                rx.foreach(
+                    AdminSyncState.stock_status_series,
+                    lambda row: rx.recharts.cell(fill=row["fill"]),
+                ),
                 data=AdminSyncState.stock_status_series,
                 data_key="count",
                 name_key="status",
@@ -730,7 +741,9 @@ def _analytics_charts() -> rx.Component:
                 cy="45%",
                 outer_radius=70,
                 label=True,
-                fill=ADMIN_ACCENT,
+                padding_angle=2,
+                stroke="#ffffff",
+                custom_attrs={"strokeWidth": 2},
             ),
             rx.recharts.graphing_tooltip(),
             rx.recharts.legend(),
@@ -750,7 +763,14 @@ def _analytics_charts() -> rx.Component:
                 text_anchor="end",
             ),
             rx.recharts.y_axis(width=36),
-            rx.recharts.bar(data_key="stock", fill=INVERSE_SURFACE, radius=4),
+            rx.recharts.bar(
+                rx.foreach(
+                    AdminSyncState.stock_by_dept,
+                    lambda row: rx.recharts.cell(fill=row["fill"]),
+                ),
+                data_key="stock",
+                radius=4,
+            ),
             data=AdminSyncState.stock_by_dept,
             width="100%",
             height="100%",

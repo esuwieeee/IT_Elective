@@ -8,6 +8,30 @@ from typing import Any
 
 from reflex_app.inventory_store import effective_stock_tag
 
+# Distinct palette for department bars / pie slices (cycles if more series).
+_DEPT_COLORS = (
+    "#b45309",  # amber
+    "#0f766e",  # teal
+    "#7c3aed",  # violet
+    "#be123c",  # rose
+    "#0369a1",  # sky
+    "#4d7c0f",  # lime
+    "#c2410c",  # orange
+    "#334155",  # slate
+)
+
+_STOCK_STATUS_COLORS = {
+    "In Stock": "#0f766e",
+    "Low Stock": "#d97706",
+    "Overstock": "#7c3aed",
+    "Out of Stock": "#be123c",
+    "No stock": "#94a3b8",
+}
+
+
+def _dept_fill(index: int) -> str:
+    return _DEPT_COLORS[index % len(_DEPT_COLORS)]
+
 
 def _manila_day_label(created_at: int) -> str:
     if not created_at:
@@ -69,11 +93,11 @@ def units_by_department(
             dept = id_to_dept.get(item_id) or str(line.get("category") or "Other")
             totals[_short_dept(dept)] += int(line.get("quantity") or 0)
 
-    rows = [
-        {"department": name, "units": qty}
-        for name, qty in sorted(totals.items(), key=lambda pair: pair[1], reverse=True)
+    ranked = sorted(totals.items(), key=lambda pair: pair[1], reverse=True)[:8]
+    return [
+        {"department": name, "units": qty, "fill": _dept_fill(index)}
+        for index, (name, qty) in enumerate(ranked)
     ]
-    return rows[:8]
 
 
 def stock_status_breakdown(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -92,11 +116,21 @@ def stock_status_breakdown(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         counts[labels.get(tag, tag)] += 1
     order = ["In Stock", "Low Stock", "Overstock", "Out of Stock"]
     rows = [
-        {"status": label, "count": int(counts.get(label, 0))}
-        for label in order
+        {
+            "status": label,
+            "count": int(counts.get(label, 0)),
+            "fill": _STOCK_STATUS_COLORS.get(label, _dept_fill(i)),
+        }
+        for i, label in enumerate(order)
         if counts.get(label, 0) > 0
     ]
-    return rows or [{"status": "No stock", "count": 0}]
+    return rows or [
+        {
+            "status": "No stock",
+            "count": 0,
+            "fill": _STOCK_STATUS_COLORS["No stock"],
+        }
+    ]
 
 
 def stock_by_department(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -108,8 +142,8 @@ def stock_by_department(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         totals[_short_dept(str(item.get("category") or "Other"))] += int(
             item.get("stock_quantity") or 0
         )
-    rows = [
-        {"department": name, "stock": qty}
-        for name, qty in sorted(totals.items(), key=lambda pair: pair[1], reverse=True)
+    ranked = sorted(totals.items(), key=lambda pair: pair[1], reverse=True)[:8]
+    return [
+        {"department": name, "stock": qty, "fill": _dept_fill(index)}
+        for index, (name, qty) in enumerate(ranked)
     ]
-    return rows[:8]
