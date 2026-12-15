@@ -538,7 +538,7 @@ def _inventory_filters() -> rx.Component:
                 rx.hstack(
                     rx.icon("search", size=16, color=ADMIN_MUTED),
                     rx.input(
-                        placeholder="Search inventory…",
+                        placeholder="Search name, stock qty, price…",
                         value=InventoryState.admin_search,
                         on_change=InventoryState.set_admin_search,
                         width="100%",

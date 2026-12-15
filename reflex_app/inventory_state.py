@@ -113,11 +113,19 @@ class InventoryState(rx.State):
             if stock not in ("", "All") and tag != stock:
                 continue
             if query:
+                # Include qty / price so typing numbers (e.g. stock "12" or "4950") matches.
+                price_raw = str(item.get("price") or "")
+                price_label = str(item.get("price_label") or "").replace(",", "")
+                stock_raw = str(item.get("stock_quantity") or "")
                 hay = (
                     f"{item.get('name', '')} {item.get('category', '')} "
-                    f"{item.get('description', '')}"
+                    f"{item.get('description', '')} {stock_raw} {price_raw} "
+                    f"{price_label} {item.get('tag_label', '')} {item.get('id', '')}"
                 ).lower()
-                if query not in hay:
+                # Also allow digit-only queries without currency/punctuation noise.
+                hay_digits = "".join(ch for ch in hay if ch.isdigit() or ch.isspace())
+                q_compact = query.replace(",", "").replace("₱", "").strip()
+                if query not in hay and q_compact not in hay and q_compact not in hay_digits:
                     continue
             results.append(item)
         return results
