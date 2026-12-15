@@ -442,11 +442,24 @@ async def set_archived(item_id: str, archived: bool) -> dict[str, Any] | None:
 
 
 async def get_item(item_id: str) -> dict[str, Any] | None:
-    if credentials_configured():
+    """Resolve one item from Supabase when present, else local file.
+
+    Important: a remote miss must fall through to local. On Render the disk
+    starts empty and auto-seeds catalog rows with local-only IDs; checkout
+    used to fail with "updating stock" because None from Supabase was
+    returned immediately.
+    """
+    if credentials_configured() and not _supabase_cooling_down():
         try:
-            return await _get_supabase(item_id)
-        except Exception:
-            pass
+            remote = await asyncio.wait_for(
+                _get_supabase(item_id),
+                timeout=_REMOTE_TIMEOUT_S,
+            )
+            if remote is not None:
+                _mark_supabase_up()
+                return remote
+        except Exception as error:  # noqa: BLE001
+            _mark_supabase_down(error)
     for item in _read_local():
         if item["id"] == item_id:
             return item
@@ -499,39 +512,54 @@ async def decrement_stock(item_id: str, quantity: int) -> dict[str, Any] | None:
 
 
 async def decrement_stocks(deltas: list[tuple[str, int]]) -> bool:
-    """Apply several stock deductions in one local write when possible."""
+    """Apply several stock deductions; always persist locally, sync remote when possible."""
     cleaned = [(str(item_id), int(qty)) for item_id, qty in deltas if int(qty) > 0]
     if not cleaned:
         return True
 
-    # Fast path: single local read/write for file-backed inventory.
-    if not credentials_configured():
-        items = _read_local()
-        by_id = {item["id"]: idx for idx, item in enumerate(items)}
-        for item_id, qty in cleaned:
-            idx = by_id.get(item_id)
-            if idx is None:
-                return False
-            item = items[idx]
-            if item.get("archived"):
-                return False
-            available = int(item.get("stock_quantity") or 0)
-            if qty > available:
-                return False
-            items[idx] = _normalize(
-                {
-                    **item,
-                    "stock_quantity": available - qty,
-                    "updated_at": int(time.time()),
-                }
-            )
-        _write_local(items)
-        return True
-
+    # Resolve current rows (remote preferred, local fallback) then one local write.
+    resolved: list[tuple[str, int, dict[str, Any]]] = []
     for item_id, qty in cleaned:
-        updated = await decrement_stock(item_id, qty)
-        if updated is None:
+        item = await get_item(item_id)
+        if item is None or item.get("archived"):
             return False
+        available = int(item.get("stock_quantity") or 0)
+        if qty > available:
+            return False
+        resolved.append((item_id, qty, item))
+
+    items = _read_local()
+    by_id = {item["id"]: idx for idx, item in enumerate(items)}
+    now = int(time.time())
+    for item_id, qty, item in resolved:
+        updated = _normalize(
+            {
+                **item,
+                "stock_quantity": int(item.get("stock_quantity") or 0) - qty,
+                "updated_at": now,
+            }
+        )
+        idx = by_id.get(item_id)
+        if idx is None:
+            items.append(updated)
+            by_id[item_id] = len(items) - 1
+        else:
+            items[idx] = updated
+    _write_local(items)
+
+    if credentials_configured() and not _supabase_cooling_down():
+        for item_id, _qty, _prior in resolved:
+            idx = by_id[item_id]
+            try:
+                await asyncio.wait_for(
+                    _upsert_supabase(items[idx], insert=False),
+                    timeout=_REMOTE_TIMEOUT_S,
+                )
+                _mark_supabase_up()
+            except Exception as error:  # noqa: BLE001
+                # Local stock already moved; keep checkout unblocked on Render.
+                _mark_supabase_down(error)
+                break
     return True
 
 
