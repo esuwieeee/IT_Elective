@@ -39,7 +39,6 @@ app.add_page(
     login_view,
     route="/login",
     title="Opus & Pearl · Enter the Chamber",
-    on_load=AuthState.redirect_if_logged_in,
 )
 app.add_page(
     admin_inventory_view,

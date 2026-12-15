@@ -270,23 +270,7 @@ class AuthState(rx.State):
             self.error = "Sign in with a User account to open the storefront."
             return rx.redirect("/login")
 
-    def _home_for_role(self) -> Any:
-        data = self.verified_session()
-        if not data:
-            return rx.redirect("/login")
-        if data["role"] == "admin":
-            return rx.redirect("/admin")
-        if data["role"] == "user":
-            return rx.redirect("/user")
-        return rx.redirect("/login")
-
-    @rx.event
-    def redirect_if_logged_in(self):
-        if self.verified_session():
-            return self._home_for_role()
-
     @rx.event
     def redirect_from_index(self):
-        if self.verified_session():
-            return self._home_for_role()
+        """Root URL always goes to the login page (never skip to Admin/User)."""
         return rx.redirect("/login")
