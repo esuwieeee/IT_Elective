@@ -1,0 +1,18 @@
+.venv
+.git
+.web
+.states
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+data
+reflex.log
+agent-tools
+.agents
+**/__pycache__
+*.egg-info
+.DS_Store
+Ember Ascent Group.txt

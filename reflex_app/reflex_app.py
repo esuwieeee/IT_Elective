@@ -6,9 +6,13 @@ import reflex as rx
 
 from reflex_app.admin_sync_state import AdminSyncState
 from reflex_app.auth import AuthState
+from reflex_app.cart_state import CartState
 from reflex_app.components.admin_view import admin_inventory_view
 from reflex_app.components.layout import login_view
-from reflex_app.components.storefront_view import user_storefront_view
+from reflex_app.components.storefront_view import (
+    user_history_view,
+    user_storefront_view,
+)
 from reflex_app.inventory_state import InventoryState
 from reflex_app.theme import GLOBAL_STYLE, STYLESHEETS
 
@@ -45,12 +49,27 @@ app.add_page(
         AuthState.require_admin,
         InventoryState.load_admin_inventory,
         AdminSyncState.load_orders,
-        AdminSyncState.poll_admin_sync,
+        AdminSyncState.run_live_sync,
     ],
 )
 app.add_page(
     user_storefront_view,
     route="/user",
     title="Opus & Pearl · Chamber Collection",
-    on_load=[AuthState.require_user, InventoryState.load_storefront],
+    on_load=[
+        AuthState.require_user,
+        InventoryState.load_storefront,
+        CartState.load_user_session_data,
+        CartState.run_live_sync,
+    ],
+)
+app.add_page(
+    user_history_view,
+    route="/user/history",
+    title="Opus & Pearl · Purchase History",
+    on_load=[
+        AuthState.require_user,
+        CartState.load_user_session_data,
+        CartState.run_live_sync,
+    ],
 )

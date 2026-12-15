@@ -1,0 +1,12 @@
+Group Name: CLOV
+
+Game Name: Ember Ascent
+
+Team:
+Julia Kirstine Gelisanga - Lead Programmer
+
+Crystelle Anne Cuenca - Level Designer
+
+Jinky Abanilla - Artist and Asset Manager
+
+Sam Fritzy Marcellana - QA and Documentation Lead

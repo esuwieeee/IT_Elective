@@ -106,10 +106,11 @@ def _authenticate(username: str, password: str) -> dict[str, str] | None:
 
 
 class AuthState(rx.State):
-    """Login form + HMAC-signed cookie session (role inferred from account)."""
+    """Login form + HMAC-signed cookie session (selected role must match account)."""
 
     username: str = ""
     password: str = ""
+    login_role: str = "user"  # "admin" | "user" — dual login toggle
     error: str = ""
     loading: bool = False
 
@@ -161,12 +162,27 @@ class AuthState(rx.State):
         self.error = ""
 
     @rx.event
-    def login(self, _form_data: dict[str, Any] | None = None):
+    def set_login_role(self, role: str):
+        if role in ("admin", "user"):
+            self.login_role = role
+            self.error = ""
+
+    @rx.event
+    def clear_error(self):
+        self.error = ""
+
+    @rx.event
+    def login(self, form_data: dict[str, Any] | None = None):
         """Sign in from the button or from Enter inside the login form."""
         self.loading = True
         self.error = ""
-        username = self.username.strip()
-        password = self.password
+        data = form_data or {}
+        # Prefer submitted form values so login works even if on_change lagged.
+        username = str(data.get("username") or self.username or "").strip()
+        password = str(data.get("password") or self.password or "")
+        if username:
+            self.username = username
+        selected_role = self.login_role if self.login_role in ("admin", "user") else "user"
 
         if not username or not password:
             self.error = "Enter username and password."
@@ -189,6 +205,16 @@ class AuthState(rx.State):
         account = _authenticate(username, password)
         if not account:
             self.error = "Invalid username or password."
+            self.loading = False
+            return
+
+        if account["role"] != selected_role:
+            role_label = "Admin" if selected_role == "admin" else "User"
+            article = "an" if selected_role == "admin" else "a"
+            self.error = (
+                f"This account is not {article} {role_label} login. "
+                "Switch the Admin/User toggle to match the account."
+            )
             self.loading = False
             return
 
@@ -227,19 +253,22 @@ class AuthState(rx.State):
 
     @rx.event
     def require_admin(self):
+        """Block /admin unless a valid Admin session exists — never auto-open User desk."""
         data = self.verified_session()
-        if not data:
+        if not data or data["role"] != "admin":
+            # Clear any mismatched session so the URL cannot skip login.
+            self.auth_session = ""
+            self.error = "Sign in with an Admin account to open the atelier desk."
             return rx.redirect("/login")
-        if data["role"] != "admin":
-            return rx.redirect("/user")
 
     @rx.event
     def require_user(self):
+        """Block /user unless a valid User session exists — never auto-open Admin desk."""
         data = self.verified_session()
-        if not data:
+        if not data or data["role"] != "user":
+            self.auth_session = ""
+            self.error = "Sign in with a User account to open the storefront."
             return rx.redirect("/login")
-        if data["role"] != "user":
-            return rx.redirect("/admin")
 
     def _home_for_role(self) -> Any:
         data = self.verified_session()

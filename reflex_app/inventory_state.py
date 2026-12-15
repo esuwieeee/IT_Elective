@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import re
+import uuid
+from pathlib import Path
+
 import reflex as rx
 
 from reflex_app.auth import AuthState
 from reflex_app.currency import parse_money
 from reflex_app import inventory_store as store
 from reflex_app.inventory_store import DEPARTMENTS
+
+_SAFE_NAME_RE = re.compile(r"[^a-zA-Z0-9._-]+")
 
 
 def _parse_price(value: str) -> float | None:
@@ -26,6 +32,8 @@ def _parse_qty(value: str) -> int | None:
 
 class InventoryState(rx.State):
     items: list[dict] = []
+    # Storefront grid — kept as a base var so search/category updates always refresh UI.
+    catalog_items: list[dict] = []
     backend_label: str = ""
     error: str = ""
     success: str = ""
@@ -40,7 +48,7 @@ class InventoryState(rx.State):
     # Admin desk filters
     admin_search: str = ""
     admin_department: str = "All"
-    admin_stock_filter: str = "All"  # All | normal | low_stock | out_of_stock
+    admin_stock_filter: str = "All"  # All | normal | low_stock | overstock | out_of_stock
     admin_status_filter: str = "All"  # All | active | archived
 
     # Form
@@ -53,32 +61,40 @@ class InventoryState(rx.State):
     form_price: str = ""
     form_stock: str = ""
     form_stock_tag: str = "auto"
+    form_image_url: str = ""
     form_error: str = ""
+    form_saving: bool = False
+    form_uploading: bool = False
 
-    @rx.var
-    def visible_items(self) -> list[dict]:
-        """Apply department + search filters for the User storefront."""
-        query = self.search_query.strip().lower()
-        selected = self.category_filter
+    def recompute_catalog(self) -> None:
+        """Refresh storefront cards from items + search + department filters."""
+        query = str(self.search_query or "").strip().lower()
+        tokens = [tok for tok in query.replace(",", " ").split() if tok]
+        selected = str(self.category_filter or "All")
         results: list[dict] = []
         for item in self.items:
             if selected not in ("", "All") and item.get("category") != selected:
                 continue
-            if query:
+            if tokens:
                 hay = (
                     f"{item.get('name', '')} {item.get('category', '')} "
-                    f"{item.get('description', '')}"
+                    f"{item.get('description', '')} {item.get('tag_label', '')}"
                 ).lower()
-                if query not in hay:
+                if not all(tok in hay for tok in tokens):
                     continue
             results.append(item)
-        return results
+        self.catalog_items = results
 
-    @rx.var
+    @rx.var(cache=True)
+    def visible_items(self) -> list[dict]:
+        """Storefront cards (mirrors catalog_items for existing bindings)."""
+        return list(self.catalog_items)
+
+    @rx.var(cache=True)
     def visible_count(self) -> int:
-        return len(self.visible_items)
+        return len(self.catalog_items)
 
-    @rx.var
+    @rx.var(cache=True)
     def admin_visible_items(self) -> list[dict]:
         """Department / stock / status / search filters for the Admin inventory table."""
         query = self.admin_search.strip().lower()
@@ -106,12 +122,13 @@ class InventoryState(rx.State):
             results.append(item)
         return results
 
-    @rx.var
+    @rx.var(cache=True)
     def admin_visible_count(self) -> int:
         return len(self.admin_visible_items)
 
-    @rx.event
+    @rx.event(debounce=250)
     def set_admin_search(self, value: str):
+        # Debounced so rapid typing does not recompute the admin table every keystroke.
         self.admin_search = value
 
     @rx.event
@@ -173,9 +190,11 @@ class InventoryState(rx.State):
                 enriched.append({**item, "order_qty": qty})
             self.items = enriched
             self.backend_label = backend
+            self.recompute_catalog()
         except Exception as error:  # noqa: BLE001
             self.error = f"Could not load inventory: {error}"
             self.items = []
+            self.catalog_items = []
         self.loading = False
 
     @rx.event
@@ -186,10 +205,12 @@ class InventoryState(rx.State):
     @rx.event
     def set_category_filter(self, value: str):
         self.category_filter = value or "All"
+        self.recompute_catalog()
 
     @rx.event
     def set_search_query(self, value: str):
         self.search_query = value
+        self.recompute_catalog()
 
     @rx.event
     def bump_order_qty(self, item_id: str, delta: int):
@@ -205,6 +226,7 @@ class InventoryState(rx.State):
             new_qty = max(1, min(ceiling, current + int(delta)))
             updated.append({**item, "order_qty": new_qty})
         self.items = updated
+        self.recompute_catalog()
 
     def reset_order_qty(self, item_id: str) -> None:
         """Reset a product card qty picker after a successful add-to-cart."""
@@ -215,6 +237,7 @@ class InventoryState(rx.State):
             else:
                 updated.append(item)
         self.items = updated
+        self.recompute_catalog()
 
     @rx.event
     def open_create(self):
@@ -226,7 +249,10 @@ class InventoryState(rx.State):
         self.form_price = ""
         self.form_stock = ""
         self.form_stock_tag = "auto"
+        self.form_image_url = ""
         self.form_error = ""
+        self.form_saving = False
+        self.form_uploading = False
         self.form_open = True
         self.success = ""
 
@@ -244,7 +270,10 @@ class InventoryState(rx.State):
         self.form_price = f'{match["price"]}'
         self.form_stock = f'{match["stock_quantity"]}'
         self.form_stock_tag = str(match.get("stock_tag") or "auto")
+        self.form_image_url = str(match.get("custom_image") or "")
         self.form_error = ""
+        self.form_saving = False
+        self.form_uploading = False
         self.form_open = True
         self.success = ""
 
@@ -252,6 +281,15 @@ class InventoryState(rx.State):
     def close_form(self):
         self.form_open = False
         self.form_error = ""
+        self.form_saving = False
+        self.form_uploading = False
+
+    @rx.event
+    def set_form_open(self, is_open: bool):
+        self.form_open = bool(is_open)
+        if not is_open:
+            self.form_error = ""
+            self.form_saving = False
 
     @rx.event
     def set_form_name(self, value: str):
@@ -278,11 +316,62 @@ class InventoryState(rx.State):
         self.form_stock_tag = value
 
     @rx.event
+    def set_form_image_url(self, value: str):
+        self.form_image_url = value
+
+    @rx.event
+    def clear_form_image(self):
+        self.form_image_url = ""
+
+    @rx.event
+    async def handle_product_image_upload(self, files: list[rx.UploadFile]):
+        """Upload a product photo to Supabase Storage (fallback: local /_upload)."""
+        if not files:
+            self.form_error = "Choose an image file first, then click Use selected image."
+            return rx.toast.warning(self.form_error)
+        self.form_uploading = True
+        self.form_error = ""
+        try:
+            upload = files[0]
+            raw_name = Path(upload.name or "product.jpg").name
+            safe = _SAFE_NAME_RE.sub("_", raw_name).strip("._") or "product.jpg"
+            data = await upload.read()
+            if not data:
+                raise ValueError("Image file is empty.")
+
+            from reflex_app.product_images import upload_product_image
+            from reflex_app.supabase_client import credentials_configured
+
+            if credentials_configured():
+                self.form_image_url = await upload_product_image(
+                    filename=safe,
+                    data=data,
+                )
+            else:
+                unique = f"{uuid.uuid4().hex[:10]}_{safe}"
+                dest = rx.get_upload_dir() / unique
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(data)
+                self.form_image_url = f"/_upload/{unique}"
+        except Exception as error:  # noqa: BLE001
+            self.form_error = f"Image upload failed: {error}"
+            self.form_uploading = False
+            return rx.toast.error(self.form_error)
+        self.form_uploading = False
+        return [
+            rx.clear_selected_files("admin-product-image"),
+            rx.toast.success("Product image attached."),
+        ]
+
+    @rx.event
     async def save_form(self):
         auth = await self.get_state(AuthState)
         verified = auth.verified_session()
         if not verified or verified.get("role") != "admin":
             return rx.redirect("/login")
+
+        self.form_saving = True
+        self.form_error = ""
 
         name = self.form_name.strip()
         category = self.form_category.strip()
@@ -290,21 +379,27 @@ class InventoryState(rx.State):
         price = _parse_price(self.form_price)
         qty = _parse_qty(self.form_stock)
         tag = self.form_stock_tag if self.form_stock_tag in store.STOCK_TAGS else "auto"
+        custom_image = self.form_image_url.strip()
 
         if not name:
             self.form_error = "Item name is required."
+            self.form_saving = False
             return
         if not category:
             self.form_error = "Department / category is required."
+            self.form_saving = False
             return
         if not description:
             self.form_error = "Store description is required."
+            self.form_saving = False
             return
         if price is None:
             self.form_error = "Enter a valid PHP price (0 or greater)."
+            self.form_saving = False
             return
         if qty is None:
             self.form_error = "Enter a valid stock quantity (0 or greater)."
+            self.form_saving = False
             return
 
         payload = {
@@ -314,6 +409,7 @@ class InventoryState(rx.State):
             "price": price,
             "stock_quantity": qty,
             "stock_tag": tag,
+            "custom_image": custom_image,
         }
 
         try:
@@ -324,13 +420,16 @@ class InventoryState(rx.State):
                 updated = await store.update_item(self.editing_id, payload)
                 if not updated:
                     self.form_error = "Could not update item."
+                    self.form_saving = False
                     return rx.toast.error(self.form_error)
                 self.success = f"Updated “{name}”."
         except Exception as error:  # noqa: BLE001
             self.form_error = f"Save failed: {error}"
+            self.form_saving = False
             return rx.toast.error(self.form_error)
 
         self.form_open = False
+        self.form_saving = False
         await self._reload(include_archived=True)
         return rx.toast.success(self.success)
 

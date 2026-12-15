@@ -5,8 +5,12 @@ from __future__ import annotations
 import reflex as rx
 
 from reflex_app.cart_state import CartState
-from reflex_app.components.badges import stock_badge
-from reflex_app.components.layout import app_shell
+from reflex_app.components.badges import stock_badge_on_image
+from reflex_app.components.layout import (
+    app_shell,
+    mobile_chamber_bag_fab,
+    require_user_view,
+)
 from reflex_app.inventory_state import InventoryState
 from reflex_app.theme import (
     FONT_DISPLAY,
@@ -32,6 +36,7 @@ from reflex_app.theme import (
 
 
 def _ambient_auras() -> rx.Component:
+    # Decorative only — clipped on small screens via CSS to avoid sideways scroll.
     return rx.fragment(
         rx.box(
             position="absolute",
@@ -44,6 +49,7 @@ def _ambient_auras() -> rx.Component:
             filter="blur(40px)",
             pointer_events="none",
             z_index="0",
+            class_name="ambient-aura",
         ),
         rx.box(
             position="absolute",
@@ -56,6 +62,7 @@ def _ambient_auras() -> rx.Component:
             filter="blur(48px)",
             pointer_events="none",
             z_index="0",
+            class_name="ambient-aura",
         ),
     )
 
@@ -69,22 +76,26 @@ def _hero() -> rx.Component:
                 border_radius="999px",
                 background=PRIMARY_CONTAINER,
                 box_shadow="0 0 8px rgba(212,175,55,0.6)",
+                flex_shrink="0",
             ),
             rx.text(
                 "Haute Lutherie Catalog · Autumn Store",
-                font_size="0.7rem",
+                font_size=["0.62rem", "0.66rem", "0.7rem"],
                 font_weight="700",
-                letter_spacing="0.18em",
+                letter_spacing=["0.08em", "0.12em", "0.18em"],
                 text_transform="uppercase",
                 color=PRIMARY,
+                line_height="1.35",
             ),
             spacing="2",
             align="center",
+            width="100%",
+            wrap="wrap",
         ),
         rx.heading(
             "The Chamber Collection",
             font_family=FONT_DISPLAY,
-            font_size=["2.25rem", "2.75rem", "3.25rem"],
+            font_size=["1.85rem", "2.35rem", "3.25rem"],
             font_weight="500",
             line_height="1.1",
             letter_spacing="-0.02em",
@@ -94,7 +105,7 @@ def _hero() -> rx.Component:
             "140 curated instruments across seven departments — "
             "certified stock, PHP pricing, and private store checkout.",
             color=ON_SURFACE_VARIANT,
-            font_size="1.05rem",
+            font_size=["0.95rem", "1rem", "1.05rem"],
             line_height="1.65",
             max_width="40rem",
         ),
@@ -102,7 +113,7 @@ def _hero() -> rx.Component:
         align="start",
         width="100%",
         max_width="42rem",
-        padding_bottom="1.5rem",
+        padding_bottom=["1rem", "1.25rem", "1.5rem"],
         position="relative",
         z_index="1",
     )
@@ -168,8 +179,9 @@ def _filters() -> rx.Component:
                 value=InventoryState.search_query,
                 on_change=InventoryState.set_search_query,
                 variant="surface",
-                width="14rem",
+                width=["100%", "14rem", "16rem"],
                 class_name="store-search",
+                debounce_timeout=0,
                 style={
                     "background": "transparent",
                     "box_shadow": "none",
@@ -187,7 +199,8 @@ def _filters() -> rx.Component:
             border=f"1px solid {OUTLINE_VARIANT}88",
             box_shadow="0 2px 8px rgba(30,32,34,0.02)",
             class_name="store-search",
-            display=["none", "none", "flex"],
+            width=["100%", "auto"],
+            flex_shrink="0",
         ),
         width="100%",
         align="center",
@@ -201,15 +214,18 @@ def _filters() -> rx.Component:
 
 def _product_visual(item: dict) -> rx.Component:
     return rx.box(
-        rx.image(
+        # Plain <img> so Supabase custom photos and local assets both render.
+        rx.el.img(
             src=item["image_url"],
             alt=item["name"],
-            width="100%",
-            height="100%",
-            object_fit="cover",
-            object_position="center",
-            transition="transform 0.7s ease",
-            _hover={"transform": "scale(1.05)"},
+            style={
+                "width": "100%",
+                "height": "100%",
+                "objectFit": "cover",
+                "objectPosition": "center",
+                "display": "block",
+                "transition": "transform 0.7s ease",
+            },
         ),
         # Soft gold wash so cards stay on-brand
         rx.box(
@@ -227,6 +243,7 @@ def _product_visual(item: dict) -> rx.Component:
         background=SURFACE_CONTAINER,
         position="relative",
         overflow="hidden",
+        class_name="product-visual",
     )
 
 
@@ -236,10 +253,11 @@ def _product_card(item: dict) -> rx.Component:
             rx.box(
                 _product_visual(item),
                 rx.box(
-                    stock_badge(item),
+                    stock_badge_on_image(item),
                     position="absolute",
                     top="0.75rem",
                     left="0.75rem",
+                    z_index="2",
                 ),
                 position="relative",
                 width="100%",
@@ -378,12 +396,14 @@ def _product_card(item: dict) -> rx.Component:
             width="100%",
             height="100%",
         ),
-        padding="0.85rem",
+        padding=["0.75rem", "0.85rem"],
         border_radius="0.75rem",
         background=SURFACE_LOWEST,
         box_shadow=SHADOW_SOFT,
         border=f"1px solid {OUTLINE_VARIANT}40",
         width="100%",
+        min_width="0",
+        class_name="product-card",
         height="100%",
         transition="box-shadow 0.35s ease, transform 0.35s ease",
         _hover={"box_shadow": SHADOW_HOVER, "transform": "translateY(-2px)"},
@@ -391,33 +411,39 @@ def _product_card(item: dict) -> rx.Component:
 
 
 def _cart_line(line: dict) -> rx.Component:
-    return rx.hstack(
-        rx.vstack(
+    """Compact stacked cart row — wraps long names so the bag stays narrow."""
+    return rx.vstack(
+        rx.hstack(
             rx.text(
                 line["name"],
                 font_family=FONT_DISPLAY,
-                font_size="1rem",
+                font_size="0.9rem",
                 font_weight="500",
+                line_height="1.35",
+                flex="1",
+                min_width="0",
+                overflow_wrap="anywhere",
+                word_break="break-word",
             ),
-            rx.text(
-                line["price_label"],
-                " each",
-                font_size="0.75rem",
-                color=SECONDARY,
+            rx.icon_button(
+                rx.icon("trash-2", size=14),
+                size="1",
+                variant="ghost",
+                color_scheme="red",
+                flex_shrink="0",
+                on_click=lambda: CartState.remove_from_cart(line["item_id"]),
             ),
+            width="100%",
             align="start",
-            spacing="1",
-            flex="1",
+            spacing="2",
         ),
-        rx.vstack(
-            rx.text(
-                "Qty",
-                font_size="0.65rem",
-                font_weight="700",
-                letter_spacing="0.08em",
-                text_transform="uppercase",
-                color=SECONDARY,
-            ),
+        rx.text(
+            line["price_label"],
+            " each",
+            font_size="0.7rem",
+            color=SECONDARY,
+        ),
+        rx.hstack(
             rx.hstack(
                 rx.icon_button(
                     rx.icon("minus", size=14),
@@ -429,12 +455,12 @@ def _cart_line(line: dict) -> rx.Component:
                 rx.center(
                     rx.text(
                         line["quantity"],
-                        font_size="0.9rem",
+                        font_size="0.85rem",
                         font_weight="700",
                         color=ON_SURFACE,
                     ),
-                    min_width="2rem",
-                    height="2rem",
+                    min_width="1.75rem",
+                    height="1.75rem",
                     border_radius="0.25rem",
                     background=SURFACE_LOW,
                     border=f"1px solid {OUTLINE_VARIANT}55",
@@ -446,28 +472,22 @@ def _cart_line(line: dict) -> rx.Component:
                     on_click=lambda: CartState.increment(line["item_id"]),
                     style={"background": SURFACE_HIGH},
                 ),
-                spacing="2",
+                spacing="1",
                 align="center",
             ),
-            spacing="1",
+            rx.spacer(),
+            rx.text(
+                line["line_total_label"],
+                font_weight="700",
+                font_size="0.9rem",
+                flex_shrink="0",
+            ),
+            width="100%",
             align="center",
         ),
-        rx.text(
-            line["line_total_label"],
-            font_weight="700",
-            min_width="5.5rem",
-            text_align="right",
-        ),
-        rx.icon_button(
-            rx.icon("trash-2", size=14),
-            size="1",
-            variant="ghost",
-            color_scheme="red",
-            on_click=lambda: CartState.remove_from_cart(line["item_id"]),
-        ),
         width="100%",
-        align="center",
-        spacing="3",
+        align="start",
+        spacing="2",
         padding_y="0.75rem",
         border_bottom=f"1px solid {OUTLINE_VARIANT}55",
     )
@@ -857,6 +877,288 @@ def _receipt_cart_note() -> rx.Component:
     )
 
 
+def _confirm_cart_line(line: dict) -> rx.Component:
+    """Read-only Chamber Bag row for the confirm-purchase modal."""
+    return rx.vstack(
+        rx.text(
+            line["name"],
+            font_family=FONT_DISPLAY,
+            font_size="0.95rem",
+            font_weight="500",
+            line_height="1.35",
+            width="100%",
+            overflow_wrap="anywhere",
+            word_break="break-word",
+            color=ON_SURFACE,
+        ),
+        rx.hstack(
+            rx.text(
+                line["quantity"],
+                " × ",
+                line["price_label"],
+                font_size="0.75rem",
+                color=SECONDARY,
+            ),
+            rx.spacer(),
+            rx.text(
+                line["line_total_label"],
+                font_weight="700",
+                font_size="0.9rem",
+                color=ON_SURFACE,
+            ),
+            width="100%",
+            align="center",
+        ),
+        width="100%",
+        align="start",
+        spacing="1",
+        padding_y="0.65rem",
+        border_bottom=f"1px solid {OUTLINE_VARIANT}55",
+    )
+
+
+def _confirm_checkout_dialog() -> rx.Component:
+    return rx.dialog.root(
+        rx.dialog.content(
+            rx.dialog.title(
+                "Confirm purchase",
+                font_family=FONT_DISPLAY,
+            ),
+            rx.dialog.description(
+                "Review your Chamber Bag, then confirm to complete checkout.",
+                size="2",
+                margin_bottom="3",
+                color=SECONDARY,
+            ),
+            rx.vstack(
+                rx.text(
+                    "Chamber Bag",
+                    font_size="0.65rem",
+                    font_weight="700",
+                    letter_spacing="0.14em",
+                    text_transform="uppercase",
+                    color=PRIMARY,
+                ),
+                rx.box(
+                    rx.foreach(CartState.cart_lines, _confirm_cart_line),
+                    width="100%",
+                    max_height="16rem",
+                    overflow_y="auto",
+                    border=f"1px solid {OUTLINE_VARIANT}55",
+                    border_radius="0.5rem",
+                    padding_x="0.85rem",
+                    background=SURFACE_LOWEST,
+                ),
+                rx.hstack(
+                    rx.text("Total qty", color=SECONDARY, size="2"),
+                    rx.spacer(),
+                    rx.text(
+                        CartState.cart_count,
+                        weight="bold",
+                        color=ON_SURFACE,
+                    ),
+                    width="100%",
+                ),
+                rx.hstack(
+                    rx.text("Store total", color=SECONDARY, size="2"),
+                    rx.spacer(),
+                    rx.text(
+                        CartState.cart_total_label,
+                        font_family=FONT_DISPLAY,
+                        weight="bold",
+                        font_size="1.25rem",
+                        color=ON_SURFACE,
+                    ),
+                    width="100%",
+                ),
+                spacing="3",
+                width="100%",
+                padding_y="2",
+            ),
+            rx.hstack(
+                rx.dialog.close(
+                    rx.button(
+                        "Cancel",
+                        variant="soft",
+                        on_click=CartState.close_confirm_checkout,
+                        style={"color": ON_SURFACE},
+                    ),
+                ),
+                rx.dialog.close(
+                    rx.button(
+                        "Confirm purchase",
+                        on_click=CartState.confirm_checkout,
+                        style={
+                            "background": INVERSE_SURFACE,
+                            "color": PRIMARY_FIXED,
+                            "text_transform": "uppercase",
+                            "letter_spacing": "0.08em",
+                            "font_weight": "700",
+                            "font_size": "0.7rem",
+                        },
+                    ),
+                ),
+                spacing="3",
+                justify="end",
+                width="100%",
+                margin_top="3",
+                wrap="wrap",
+            ),
+            max_width="28rem",
+            width="100%",
+            margin="0.75rem",
+            class_name="mobile-dialog",
+        ),
+        open=CartState.confirm_open,
+        on_open_change=CartState.set_confirm_open,
+    )
+
+
+def _user_live_sync_ticker() -> rx.Component:
+    """Silent background sync — no on-page Auto-sync reminder."""
+    return rx.moment(
+        interval=1000,
+        on_change=CartState.on_sync_tick.temporal,
+        display="none",
+    )
+
+
+def _history_row(order: dict) -> rx.Component:
+    return rx.table.row(
+        rx.table.cell(rx.code(order["short_id"], color_scheme="gray", high_contrast=True)),
+        rx.table.cell(rx.text(order["created_label"], size="2", color=ON_SURFACE)),
+        rx.table.cell(
+            rx.text(
+                order["summary"],
+                size="2",
+                color=SECONDARY,
+                white_space="pre-line",
+                line_height="1.55",
+            )
+        ),
+        rx.table.cell(
+            rx.text(order["total_label"], weight="bold", color=ON_SURFACE)
+        ),
+        rx.table.cell(
+            rx.badge(
+                order["item_count"],
+                " units",
+                variant="soft",
+                color_scheme="amber",
+            )
+        ),
+        rx.table.cell(
+            rx.button(
+                rx.hstack(
+                    rx.icon("receipt", size=14),
+                    rx.text("View receipt"),
+                    spacing="2",
+                    align="center",
+                ),
+                size="1",
+                variant="soft",
+                on_click=lambda: CartState.view_order_receipt(order["id"]),
+                style={
+                    "color": ON_SURFACE,
+                    "text_transform": "uppercase",
+                    "letter_spacing": "0.06em",
+                    "font_size": "0.65rem",
+                    "font_weight": "700",
+                },
+            )
+        ),
+    )
+
+
+def _purchase_history() -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            rx.hstack(
+                rx.vstack(
+                    rx.text(
+                        "Your orders",
+                        font_size="0.65rem",
+                        font_weight="700",
+                        letter_spacing="0.16em",
+                        text_transform="uppercase",
+                        color=PRIMARY,
+                    ),
+                    rx.heading(
+                        "Purchase History",
+                        font_family=FONT_DISPLAY,
+                        font_size="1.5rem",
+                        font_weight="500",
+                    ),
+                    rx.text(
+                        CartState.history_note,
+                        size="2",
+                        color=SECONDARY,
+                    ),
+                    spacing="1",
+                    align="start",
+                ),
+                rx.spacer(),
+                rx.badge(
+                    CartState.history_count,
+                    " orders",
+                    variant="soft",
+                    style={
+                        "background": SURFACE_LOW,
+                        "color": ON_SURFACE,
+                        "font_weight": "700",
+                    },
+                ),
+                width="100%",
+                align="start",
+            ),
+            rx.cond(
+                CartState.has_purchase_history,
+                rx.box(
+                    rx.table.root(
+                        rx.table.header(
+                            rx.table.row(
+                                rx.table.column_header_cell("Order"),
+                                rx.table.column_header_cell("When"),
+                                rx.table.column_header_cell("Items"),
+                                rx.table.column_header_cell("Total"),
+                                rx.table.column_header_cell("Qty"),
+                                rx.table.column_header_cell("Receipt"),
+                            )
+                        ),
+                        rx.table.body(
+                            rx.foreach(CartState.purchase_history, _history_row)
+                        ),
+                        width="100%",
+                        variant="surface",
+                        size="1",
+                    ),
+                    width="100%",
+                    overflow_x="auto",
+                    WebkitOverflowScrolling="touch",
+                    class_name="mobile-scroll-x",
+                ),
+                rx.callout(
+                    "No purchases yet. Complete a checkout to see your history here — "
+                    "it updates live without refreshing.",
+                    icon="info",
+                    color_scheme="gray",
+                    width="100%",
+                ),
+            ),
+            spacing="4",
+            width="100%",
+            align="start",
+        ),
+        padding=["1rem", "1.25rem", "1.5rem"],
+        border_radius="0.75rem",
+        background="rgba(255,255,255,0.92)",
+        border=f"1px solid {OUTLINE_VARIANT}55",
+        box_shadow=SHADOW_SOFT,
+        width="100%",
+        class_name="history-panel",
+    )
+
+
 def _cart_panel() -> rx.Component:
     return rx.box(
         rx.vstack(
@@ -873,7 +1175,7 @@ def _cart_panel() -> rx.Component:
                     rx.heading(
                         "Chamber Bag",
                         font_family=FONT_DISPLAY,
-                        font_size="1.5rem",
+                        font_size="1.25rem",
                         font_weight="500",
                     ),
                     spacing="1",
@@ -977,7 +1279,7 @@ def _cart_panel() -> rx.Component:
                                 " qty",
                             ),
                         ),
-                        on_click=CartState.checkout,
+                        on_click=CartState.open_confirm_checkout,
                         loading=CartState.checking_out,
                         width="100%",
                         size="3",
@@ -999,16 +1301,22 @@ def _cart_panel() -> rx.Component:
             spacing="4",
             width="100%",
             align="start",
+            min_width="0",
         ),
-        padding="1.5rem",
+        id="chamber-bag",
+        class_name="chamber-bag",
+        padding=["1rem", "1.1rem"],
         border_radius="0.75rem",
         background="rgba(255,255,255,0.92)",
         backdrop_filter="blur(18px)",
         box_shadow=SHADOW_HEADER,
         border=f"1px solid {OUTLINE_VARIANT}55",
         width="100%",
-        position="sticky",
-        top="6rem",
+        min_width="0",
+        overflow="visible",
+        align_self="flex-start",
+        z_index="20",
+        margin_top=["0.25rem", "0.25rem", "0"],
     )
 
 
@@ -1050,108 +1358,128 @@ def _guarantee() -> rx.Component:
 
 
 def user_storefront_view() -> rx.Component:
-    return app_shell(
-        rx.box(
-            _receipt_overlay(),
-            _ambient_auras(),
-            rx.vstack(
-                _hero(),
-                _filters(),
-                rx.cond(
-                    InventoryState.error != "",
-                    rx.callout(
-                        InventoryState.error,
-                        icon="triangle_alert",
-                        color_scheme="red",
-                        width="100%",
-                    ),
-                ),
-                rx.box(
-                    # Mobile search
-                    rx.hstack(
-                        rx.icon("search", size=18, color="#1a1c1e"),
-                        rx.input(
-                            placeholder="Search the store…",
-                            value=InventoryState.search_query,
-                            on_change=InventoryState.set_search_query,
-                            width="100%",
-                            variant="surface",
-                            class_name="store-search",
-                            style={
-                                "color": "#1a1c1e",
-                                "caret_color": "#1a1c1e",
-                            },
-                        ),
-                        width="100%",
-                        display=["flex", "flex", "none"],
-                        align="center",
-                        spacing="2",
-                        padding="0.75rem 1rem",
-                        border_radius="999px",
-                        background=SURFACE_LOWEST,
-                        border=f"1px solid {OUTLINE_VARIANT}88",
-                        class_name="store-search",
-                    ),
-                    width="100%",
-                ),
-                rx.flex(
-                    rx.box(
-                        rx.cond(
-                            InventoryState.loading,
-                            rx.center(
-                                rx.text("Opening the store…", color=SECONDARY),
-                                padding_y="4rem",
-                                width="100%",
-                            ),
-                            rx.grid(
-                                rx.foreach(InventoryState.visible_items, _product_card),
-                                columns=rx.breakpoints(
-                                    initial="1", sm="2", lg="2", xl="3"
-                                ),
-                                spacing="5",
-                                width="100%",
-                            ),
-                        ),
-                        rx.cond(
-                            InventoryState.loading,
-                            rx.fragment(),
-                            rx.cond(
-                                InventoryState.visible_count == 0,
-                                rx.callout(
-                                    "No instruments match this department or search.",
-                                    icon="info",
-                                    color_scheme="gray",
-                                    width="100%",
-                                    margin_top="3",
-                                ),
-                            ),
-                        ),
-                        flex="1",
-                        width="100%",
-                        min_width="0",
-                    ),
-                    rx.box(
-                        _cart_panel(),
-                        width={"initial": "100%", "md": "22rem", "lg": "24rem"},
-                        flex_shrink="0",
-                    ),
-                    direction={"initial": "column", "md": "row"},
-                    spacing="5",
-                    width="100%",
-                    align="start",
-                    position="relative",
-                    z_index="1",
-                ),
-                _guarantee(),
+    """Store Collection: catalog on the left, Chamber Bag sticky on the right."""
+    catalog_column = rx.vstack(
+        _hero(),
+        _user_live_sync_ticker(),
+        _filters(),
+        rx.cond(
+            InventoryState.error != "",
+            rx.callout(
+                InventoryState.error,
+                icon="triangle_alert",
+                color_scheme="red",
+                width="100%",
+            ),
+        ),
+        rx.cond(
+            InventoryState.loading,
+            rx.center(
+                rx.text("Opening the store…", color=SECONDARY),
+                padding_y="4rem",
+                width="100%",
+            ),
+            rx.grid(
+                rx.foreach(InventoryState.catalog_items, _product_card),
+                columns=rx.breakpoints(initial="1", sm="2", lg="2", xl="3"),
                 spacing="5",
                 width="100%",
-                align="start",
-                position="relative",
-                z_index="1",
             ),
-            width="100%",
-            position="relative",
         ),
-        title="User",
-        wide=True,
+        rx.cond(
+            InventoryState.loading,
+            rx.fragment(),
+            rx.cond(
+                InventoryState.visible_count == 0,
+                rx.callout(
+                    "No instruments match this department or search.",
+                    icon="info",
+                    color_scheme="gray",
+                    width="100%",
+                ),
+            ),
+        ),
+        _guarantee(),
+        spacing="5",
+        width="100%",
+        align="start",
+        flex="1",
+        min_width="0",
+    )
+
+    return require_user_view(
+        rx.fragment(
+            app_shell(
+                rx.box(
+                    _receipt_overlay(),
+                    _confirm_checkout_dialog(),
+                    _ambient_auras(),
+                    # Page-level two-column layout so the bag stays sticky for the
+                    # full scroll height of the catalog (even with few products).
+                    rx.flex(
+                        catalog_column,
+                        rx.box(
+                            _cart_panel(),
+                            # Narrower bag so Collection cards stay readable.
+                            # Not sticky — scrolls with the page so checkout stays reachable.
+                            width={"initial": "100%", "md": "16rem", "lg": "17.5rem"},
+                            max_width={"initial": "100%", "md": "17.5rem"},
+                            flex_shrink="0",
+                            align_self="stretch",
+                            z_index="20",
+                            min_width="0",
+                            overflow="visible",
+                            order={"initial": "2", "md": "0"},
+                        ),
+                        direction={"initial": "column", "md": "row"},
+                        spacing="4",
+                        width="100%",
+                        align="start",
+                        position="relative",
+                        z_index="1",
+                    ),
+                    width="100%",
+                    position="relative",
+                ),
+                title="User",
+                wide=True,
+                active_user_section="collection",
+            ),
+            mobile_chamber_bag_fab(),
+        )
+    )
+
+
+def user_history_view() -> rx.Component:
+    """Dedicated Purchase History module (header nav)."""
+    return require_user_view(
+        app_shell(
+            rx.box(
+                _receipt_overlay(),
+                _user_live_sync_ticker(),
+                _purchase_history(),
+                rx.box(
+                    rx.link(
+                        rx.button(
+                            rx.hstack(
+                                rx.icon("arrow-left", size=16),
+                                rx.text("Back to Collection"),
+                                spacing="2",
+                                align="center",
+                            ),
+                            variant="soft",
+                            style={"color": ON_SURFACE},
+                        ),
+                        href="/user",
+                        text_decoration="none",
+                    ),
+                    margin_top="1.5rem",
+                ),
+                width="100%",
+                position="relative",
+            ),
+            title="Purchase History",
+            wide=True,
+            active_user_section="history",
+        )
     )

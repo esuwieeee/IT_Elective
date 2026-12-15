@@ -1,3 +1,21 @@
+/* Chamber Bag — compact, no internal scrollbars; grows with content */
+.chamber-bag,
+.chamber-bag * {
+  scrollbar-width: none;
+}
+
+.chamber-bag::-webkit-scrollbar,
+.chamber-bag *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.chamber-bag {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
 /* Force storefront search text + placeholder to readable black */
 .store-search input,
 .store-search .rt-TextFieldInput {
@@ -172,4 +190,166 @@
 
 .admin-desk .rt-Badge {
   font-weight: 700 !important;
+}
+
+/* Floating action buttons — Admin ↑ / User bag↔↑ (all viewports) */
+.mobile-fab {
+  display: flex !important;
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.5rem;
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 767px) {
+  .mobile-fab {
+    right: 1rem;
+    bottom: 1.25rem;
+  }
+}
+
+/* User dual FAB: bag while shopping, ↑ while Chamber Bag is on screen */
+.mobile-fab-user .fab-mode-bag {
+  display: block;
+}
+
+.mobile-fab-user .fab-mode-top {
+  display: none;
+}
+
+.mobile-fab-user.is-at-chamber .fab-mode-bag {
+  display: none;
+}
+
+.mobile-fab-user.is-at-chamber .fab-mode-top {
+  display: block;
+}
+
+/* ---------- Mobile / small-screen polish ---------- */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-shell,
+.atelier-header {
+  max-width: 100vw;
+}
+
+/* Prefer hidden over clip — clip can zero-out Recharts ResizeObserver measurements */
+.app-shell {
+  overflow-x: hidden;
+}
+
+.mobile-scroll-x {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.mobile-scroll-x::after {
+  content: "";
+  display: block;
+  height: 0;
+}
+
+@media (max-width: 767px) {
+  /* User mobile header: keep brand clear of actions */
+  .atelier-header .header-row {
+    gap: 0.5rem !important;
+  }
+
+  .atelier-header .header-brand-link {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 9.5rem) !important;
+    overflow: hidden !important;
+  }
+
+  .atelier-header .brand-mark {
+    max-width: 100% !important;
+  }
+
+  /* Guest badge crowds the brand on narrow screens — hide for users only */
+  .atelier-header .header-guest-badge {
+    display: none !important;
+  }
+
+  .atelier-header .header-actions {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+
+  .atelier-header .header-logout {
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .ambient-aura {
+    display: none !important;
+  }
+
+  .mobile-dialog {
+    max-width: calc(100vw - 1.5rem) !important;
+    margin: 0.75rem auto !important;
+  }
+
+  .chart-panel {
+    padding: 0.9rem !important;
+  }
+
+  .charts-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Concrete parent size only — do NOT force width on .recharts-wrapper
+     (that collapses the SVG to 0px on narrow viewports). */
+  .chart-frame {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 260px !important;
+    position: relative;
+  }
+
+  .chart-frame .recharts-responsive-container {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .product-card h3,
+  .product-card .rt-Heading {
+    font-size: 1.15rem !important;
+  }
+
+  .history-panel {
+    padding: 1rem !important;
+  }
+
+  .admin-filters {
+    align-items: stretch !important;
+  }
+
+  .admin-desk .rt-TableRootTable {
+    min-width: 42rem;
+  }
+
+  .history-panel .rt-TableRootTable {
+    min-width: 36rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .atelier-header button {
+    min-height: 2.25rem;
+  }
+
+  .chamber-bag {
+    margin-top: 0.5rem;
+  }
 }

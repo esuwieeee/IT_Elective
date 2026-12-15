@@ -5,6 +5,11 @@ from __future__ import annotations
 import os
 
 from dotenv import load_dotenv
+
+# Warm heavy HTTP imports at startup so the first event handler does not
+# block Reflex's event loop importing httpcore/h2 on demand.
+import httpcore  # noqa: F401
+import httpx  # noqa: F401
 from supabase import AsyncClient, acreate_client
 
 load_dotenv()
