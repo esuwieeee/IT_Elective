@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
 from datetime import datetime
 from typing import Any
 
@@ -614,6 +616,13 @@ class CartState(rx.State):
 
     @rx.event
     def download_receipt(self):
+        """Save receipt JPEG in a mobile-safe way.
+
+        ``rx.download(data=bytes)`` builds a data: URL. Mobile Safari (and many
+        in-app browsers) block or ignore those downloads. Instead we ship the
+        JPEG as base64, rebuild a Blob in the browser, then use the Web Share
+        sheet when available, or a Blob object-URL download / open fallback.
+        """
         if not self.receipt_text and not self.receipt_lines:
             return rx.toast.warning("No receipt available to save yet.")
         from reflex_app.receipt_image import render_receipt_jpg
@@ -633,11 +642,53 @@ class CartState(rx.State):
         except Exception as error:  # noqa: BLE001
             return rx.toast.error(f"Could not build receipt image: {error}")
 
-        return rx.download(
-            data=jpg_bytes,
-            filename=self.receipt_filename or "opus-pearl-receipt.jpg",
-            mime_type="image/jpeg",
-        )
+        filename = self.receipt_filename or "opus-pearl-receipt.jpg"
+        b64 = base64.b64encode(jpg_bytes).decode("ascii")
+        script = f"""
+        (async () => {{
+          const b64 = {json.dumps(b64)};
+          const filename = {json.dumps(filename)};
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const blob = new Blob([bytes], {{ type: "image/jpeg" }});
+          const file = new File([blob], filename, {{ type: "image/jpeg" }});
+          try {{
+            if (navigator.canShare && navigator.canShare({{ files: [file] }})) {{
+              await navigator.share({{
+                files: [file],
+                title: "Opus & Pearl receipt",
+                text: "Store sales receipt",
+              }});
+              return;
+            }}
+          }} catch (err) {{
+            if (err && err.name === "AbortError") return;
+          }}
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.rel = "noopener";
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+            || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+          if (isIOS) {{
+            // iOS often ignores <a download>; open the image so Save Image works.
+            window.open(url, "_blank", "noopener,noreferrer");
+          }}
+          setTimeout(() => URL.revokeObjectURL(url), 120000);
+        }})().catch((err) => console.error("receipt save failed", err));
+        """
+        return [
+            rx.call_script(script),
+            rx.toast.success(
+                "Receipt ready — use Share/Save Image if a file did not download."
+            ),
+        ]
 
     def _apply_receipt(self, receipt: dict[str, Any]) -> None:
         self.receipt_visible = True

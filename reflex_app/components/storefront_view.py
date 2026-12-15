@@ -795,6 +795,13 @@ def _receipt_overlay() -> rx.Component:
                     color="rgba(255,255,255,0.72)",
                     text_align="center",
                 ),
+                rx.text(
+                    "On phones: Share sheet or Save Image may open instead of a direct download.",
+                    font_size="0.65rem",
+                    color="rgba(255,255,255,0.55)",
+                    text_align="center",
+                    max_width="22rem",
+                ),
                 spacing="4",
                 align="center",
                 max_height="92vh",
